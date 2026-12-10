@@ -12,14 +12,47 @@ load_dotenv()
 client = Anthropic()
 model = "claude-haiku-4-5-20251001"
 policy_dir = Path(__file__).with_name("policy")
-questions_path = Path(__file__).with_name("bot-test-questions.json")
+questions_path = Path(__file__).with_name("bot_test_questions.json")
 results_path = Path(__file__).with_name("bot_test_run.json")
 heading_pattern = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
 
-def tokenize(text):
-    return re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", text.lower())
+STOP_WORDS = set("""i me my we our you your a an the and or but if of to in on at
+for with from by is are was were be been do does did have has had can could will
+would should this that it its am not no so how what when where which who why much
+many one any some all about into than then there their they them just get got
+mock bank plc""".split())
 
+SYNONYMS = {
+    "sunday": "sun",
+    "saturday": "sat",
+    "never paid": "new payee",
+    "cash machine": "atm",
+    "lost": "lost replacement",
+}
+
+
+def tokenize(text):
+    words = re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", text.lower())
+    return [word for word in words if word not in STOP_WORDS]
+
+
+def expand_query(question):
+    expanded = question.lower()
+    for phrase, extra in SYNONYMS.items():
+        if phrase in expanded:
+            expanded += " " + extra
+    return expanded
+
+
+def retrieve_chunks(question, limit=5):
+    scores = bm25.get_scores(tokenize(expand_query(question)))
+    ranked_indices = sorted(
+        range(len(policy_chunks)),
+        key=lambda index: scores[index],
+        reverse=True,
+    )
+    return [policy_chunks[index] for index in ranked_indices[:limit]]
 
 def load_policy_chunks():
     policy_files = sorted(policy_dir.glob("*.md"))
@@ -91,16 +124,6 @@ response_schema = {
     "required": ["answer", "source_files", "confident"],
     "additionalProperties": False,
 }
-
-
-def retrieve_chunks(question, limit=3):
-    scores = bm25.get_scores(tokenize(question))
-    ranked_indices = sorted(
-        range(len(policy_chunks)),
-        key=lambda index: scores[index],
-        reverse=True,
-    )
-    return [policy_chunks[index] for index in ranked_indices[:limit]]
 
 
 def chat(question, history):

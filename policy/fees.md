@@ -6,31 +6,32 @@
 
 ## Account fees
 
-| Item | Everyday | Premier |
-|---|---|---|
-| Monthly account fee | £0 | £15.00 (waived if £5,000+ paid in each month) |
-| Returned/declined payment fee | £0 | £0 |
-| Paper statement copy | £5.00 per statement | Free |
-| Banker's draft | £15.00 | £10.00 |
-| Bank reference/status letter | £10.00 | Free |
+| Item                          | Everyday            | Premier                                       |
+| ----------------------------- | ------------------- | --------------------------------------------- |
+| Monthly account fee           | £0                  | £15.00 (waived if £5,000+ paid in each month) |
+| Returned/declined payment fee | £0                  | £0                                            |
+| Paper statement copy          | £5.00 per statement | Free                                          |
+| Banker's draft                | £15.00              | £10.00                                        |
+| Bank reference/status letter  | £10.00              | Free                                          |
 
 ## Payment fees
 
-| Item | Everyday | Premier |
-|---|---|---|
-| Faster Payments, Direct Debits, standing orders | Free | Free |
-| CHAPS payment (branch or phone) | £25.00 | £10.00 |
-| Same-day international payment (SWIFT) | £20.00 + 2.75% FX fee | £0 + 1.5% FX fee |
+| Item                                            | Everyday              | Premier          |
+| ----------------------------------------------- | --------------------- | ---------------- |
+| Faster Payments, Direct Debits, standing orders | Free                  | Free             |
+| CHAPS payment (branch or phone)                 | £25.00                | £10.00           |
+| Same-day international payment (SWIFT)          | £20.00 + 2.75% FX fee | £0 + 1.5% FX fee |
+| Lost or stolen card replacement                 | £10.00                | £10.00           |
 
 ## Using your card
 
-| Item | Everyday | Premier |
-|---|---|---|
-| UK ATM withdrawal | Free | Free |
-| Card purchase abroad (non-GBP) | 2.99% of transaction | Free |
-| Cash withdrawal abroad | 2.99% + £1.50 per withdrawal | Free (up to £500/month), then 1.5% |
+| Item                           | Everyday                     | Premier                            |
+| ------------------------------ | ---------------------------- | ---------------------------------- |
+| UK ATM withdrawal              | Free                         | Free                               |
+| Card purchase abroad (non-GBP) | 2.99% of transaction         | Free                               |
+| Cash withdrawal abroad         | 2.99% + £1.50 per withdrawal | Free (up to £500/month), then 1.5% |
 
-Card replacement fees are listed in [Cards](03-cards.md). Overdraft interest is listed in [Accounts](01-accounts.md).
+Card replacement fees are listed in [Cards](cards.md). Overdraft interest is listed in [Accounts](accounts.md).
 
 ## Changes to fees
 

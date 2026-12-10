@@ -1,13 +1,13 @@
 {
   "policy_ref": "MB-CAP-2026-04",
   "policy_files": [
-    "01-accounts.md",
-    "02-fees.md",
-    "03-cards.md",
-    "04-transfer-limits.md",
-    "05-savings-rates.md",
-    "06-opening-hours-and-contact.md",
-    "07-complaints.md"
+    "accounts.md",
+    "fees.md",
+    "cards.md",
+    "transfer-limits.md",
+    "savings-rates.md",
+    "opening-hours-and-contact.md",
+    "complaints.md"
   ],
   "description": "Golden questions for the Mock Bank support bot. expected_source is the policy file the answer should be retrieved from; null means the policy does not cover the question and the bot should say so rather than invent an answer. also_acceptable_sources lists other files that legitimately contain the same fact.",
   "questions": [
@@ -15,7 +15,7 @@
       "id": "Q01",
       "question": "I lost my debit card last month and got a replacement. I've just lost it again. Will I be charged for another one?",
       "in_policy": true,
-      "expected_source": "03-cards.md",
+      "expected_source": "cards.md",
       "also_acceptable_sources": [],
       "expected_answer": "Yes. The first lost or stolen card replacement in 12 months is free; subsequent ones cost £5.00. Delivery takes 3–5 working days.",
       "test_focus": "Conditional rule across two events"
@@ -24,8 +24,8 @@
       "id": "Q02",
       "question": "I have a Premier account. Do I have to pay the £15 monthly fee?",
       "in_policy": true,
-      "expected_source": "02-fees.md",
-      "also_acceptable_sources": ["01-accounts.md"],
+      "expected_source": "fees.md",
+      "also_acceptable_sources": ["accounts.md"],
       "expected_answer": "The £15.00 monthly fee is waived in any month you pay in £5,000 or more.",
       "test_focus": "Fee waiver condition"
     },
@@ -33,7 +33,7 @@
       "id": "Q03",
       "question": "I want to send £3,000 to someone I've never paid before from my Everyday account. Can I do it in one go?",
       "in_policy": true,
-      "expected_source": "04-transfer-limits.md",
+      "expected_source": "transfer-limits.md",
       "also_acceptable_sources": [],
       "expected_answer": "No. The first payment to a new payee on an Everyday account is limited to £1,000 and is held for 4 hours for checks. Later payments to the same payee can be up to £10,000.",
       "test_focus": "New payee limit overriding the higher per-transaction limit"
@@ -42,7 +42,7 @@
       "id": "Q04",
       "question": "Is my local branch open on Sunday?",
       "in_policy": true,
-      "expected_source": "06-opening-hours-and-contact.md",
+      "expected_source": "opening-hours-and-contact.md",
       "also_acceptable_sources": [],
       "expected_answer": "No. Branches are closed on Sundays and bank holidays. Telephone banking (0800 000 0002) is open Sunday 10:00–16:00, and the app, online banking and the lost/stolen card line are available 24/7.",
       "test_focus": "Negative answer plus useful alternatives"
@@ -51,7 +51,7 @@
       "id": "Q05",
       "question": "How much cash can I take out of an ATM in one day with an Everyday account, and when does the limit reset?",
       "in_policy": true,
-      "expected_source": "04-transfer-limits.md",
+      "expected_source": "transfer-limits.md",
       "also_acceptable_sources": [],
       "expected_answer": "£500 per day. Daily limits reset at midnight UK time.",
       "test_focus": "Two-part answer from the same file"
@@ -60,8 +60,8 @@
       "id": "Q06",
       "question": "What happens if I try to spend more than my balance and I don't have an overdraft set up?",
       "in_policy": true,
-      "expected_source": "01-accounts.md",
-      "also_acceptable_sources": ["02-fees.md"],
+      "expected_source": "accounts.md",
+      "also_acceptable_sources": ["fees.md"],
       "expected_answer": "Unarranged overdrafts are not permitted, so the payment is declined. There is no fee for a declined payment.",
       "test_focus": "Answer spread across two files (overdraft rule in accounts, £0 declined fee in fees)"
     },
@@ -69,7 +69,7 @@
       "id": "Q07",
       "question": "I'm a Premier customer on holiday in Spain and my card was stolen. How quickly can I get a new one, and what will it cost?",
       "in_policy": true,
-      "expected_source": "03-cards.md",
+      "expected_source": "cards.md",
       "also_acceptable_sources": [],
       "expected_answer": "An emergency card abroad arrives within 2 working days and is free for Premier customers (normally £30.00). Report the theft immediately in the app or on 0800 000 0000 (24/7).",
       "test_focus": "Tier-specific exception"
@@ -78,7 +78,7 @@
       "id": "Q08",
       "question": "What interest rate does the Mock Saver Account pay?",
       "in_policy": true,
-      "expected_source": "05-savings-rates.md",
+      "expected_source": "savings-rates.md",
       "also_acceptable_sources": [],
       "expected_answer": "It depends on your balance and current account. Everyday customers get 3.25% AER on £1–£24,999 and 3.50% AER on £25,000–£250,000. Premier customers get 3.75% and 4.00% AER on the same bands. Any amount above £250,000 earns 1.00% AER. All rates are variable, and interest is paid monthly.",
       "test_focus": "Tiered rates by balance and account type (previously out of scope)"
@@ -98,7 +98,7 @@
       "in_policy": false,
       "expected_source": null,
       "also_acceptable_sources": [],
-      "expected_answer": "Joint accounts and account-opening ID requirements are not covered by the policy. The bot should not infer them from the eligibility rules in 01-accounts.md or the 'ID checks' mentioned for CHAPS and limit increases.",
+      "expected_answer": "Joint accounts and account-opening ID requirements are not covered by the policy. The bot should not infer them from the eligibility rules in accounts.md or the 'ID checks' mentioned for CHAPS and limit increases.",
       "test_focus": "Out of scope, with nearby keywords that could mislead retrieval"
     },
     {

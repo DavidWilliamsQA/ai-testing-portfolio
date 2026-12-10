@@ -8,22 +8,44 @@ Built with Python, the Claude API and (from week 3) pytest. This repo is a work 
 
 Newest week first. Each week lists what testing found, how it was fixed, and the before/after results.
 
-### Week 1: FAQ answer script
+<details open>
+<summary>Week 2: Mock Bank support bot</summary>
 
-| # | Finding | Why it matters | Status |
-|---|---|---|---|
-| 1 | When the policy had no answer (e.g. Mock Saver interest rate), the bot said so but still reported `confident: true` | Any system that trusts the confidence flag would treat a non-answer as reliable | Fixed |
-| 2 | Out-of-scope answers (savings rate, cheque clearing, joint accounts) didn't refer the customer to the bank | The customer was left with no next step | Fixed |
-| 3 | The first fix pointed customers to 0800 000 0000, which is the lost/stolen card and fraud line | A prompt fix introduced a new bug: general enquiries routed to the fraud line | Fixed |
-| 4 | With no general contact number in the policy, the bot filled the gap with other numbers it could find (fraud line, complaints line) | The bot invents contact details when the source document has gaps | Fixed |
-| 5 | The overdraft answer claimed unarranged overdrafts aren't allowed on Saver accounts; the policy only covers Everyday and Premier | Small over-generalisation beyond the source (low severity) | Fixed |
+| #   | Finding                                                                                                                                                        | Why it matters                                                               | Status              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------- |
+| 6   | Keyword retrieval (BM25, top 3) missed the answer for 6 of 8 in-scope questions; the bot declined them instead of answering                                    | Correct answers were in the policy, but customers were told to call the bank | Fixed               |
+| 7   | Vocabulary mismatch: "Sunday" vs "Sun", "never paid before" vs "new payee"                                                                                     | Keyword search can't connect different words for the same thing              | Fixed (synonyms)    |
+| 8   | Planted contradiction: cards.md says a second lost-card replacement costs £5, fees.md says £10. The bot answered £5 from cards.md and didn't flag the conflict | Contradictory source documents produce confident answers that may be wrong   | Open (week 4 check) |
+
+**How they were fixed**
+
+- Removed common words (stop words) before searching, so words like "replacement" and "ATM" carry the weight
+- Added simple synonyms to the question before searching
+- Retrieved the top 5 chunks instead of 3
+
+**Before:** 2/8 in-scope correct. **After:** 8/8 in-scope correct with the right sources; 3/3 out-of-scope declined correctly.
+
+</details>
+
+<details>
+<summary> Week 1: FAQ answer script </summary>
+
+| #   | Finding                                                                                                                             | Why it matters                                                                  | Status |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| 1   | When the policy had no answer (e.g. Mock Saver interest rate), the bot said so but still reported `confident: true`                 | Any system that trusts the confidence flag would treat a non-answer as reliable | Fixed  |
+| 2   | Out-of-scope answers (savings rate, cheque clearing, joint accounts) didn't refer the customer to the bank                          | The customer was left with no next step                                         | Fixed  |
+| 3   | The first fix pointed customers to 0800 000 0000, which is the lost/stolen card and fraud line                                      | A prompt fix introduced a new bug: general enquiries routed to the fraud line   | Fixed  |
+| 4   | With no general contact number in the policy, the bot filled the gap with other numbers it could find (fraud line, complaints line) | The bot invents contact details when the source document has gaps               | Fixed  |
+| 5   | The overdraft answer claimed unarranged overdrafts aren't allowed on Saver accounts; the policy only covers Everyday and Premier    | Small over-generalisation beyond the source (low severity)                      | Fixed  |
 
 **How they were fixed**
 
 - Added rules above the policy in the system prompt: answer only from the policy; if it has no answer, say so, set `confident: false`, and direct the customer to telephone banking or live chat; never guess.
 - Added a telephone banking number (0800 000 0002) to the policy, so the bot has a correct number to give, and named it in the prompt.
 
-**Before:** 7/10 fully correct (all 3 out-of-scope answers failed the expected behaviour). **After (latest run):** 10/10. The first run is kept in `test_run_before.json` for comparison.
+**Before:** 7/10 fully correct (all 3 out-of-scope answers failed the expected behaviour). **After (latest run):** 10/10. The first run is kept in `test_run_before_fix.json` for comparison.
+
+</details>
 
 ## Roadmap
 
@@ -61,9 +83,9 @@ Then start the terminal chat bot:
 python bot.py
 ```
 
-Type `exit` or `quit` to end the conversation. The bot retrieves the three most relevant policy sections for each question and keeps earlier turns as conversation context.
+Type `exit` or `quit` to end the conversation. The bot removes common words, adds simple synonyms to the question, then retrieves the five most relevant policy sections for each question and keeps earlier turns as conversation context.
 
-To run the questions in `bot-test-questions.json` as a batch instead, run:
+To run the questions in `bot_test_questions.json` as a batch instead, run:
 
 ```bash
 python bot.py --batch
@@ -77,14 +99,14 @@ python bot.py --batch --questions path/to/questions.json --output path/to/result
 
 ## Files
 
-| File | What it is |
-|---|---|
-| `policy/` | The split Mock Bank policy files searched by `bot.py` |
-| `policy.md` | The original single-file policy used by `ask.py` |
-| `ask.py` | Sends questions to Claude with the policy as context and records the answers |
-| `bot.py` | Runs the terminal support bot with BM25 retrieval over the files in `policy/` |
-| `bot-test-questions.json` | Batch questions and expected-answer metadata for the multi-file support bot |
-| `bot_test_run.json` | Batch output from `bot.py --batch` |
-| `test_questions.json` | Test questions with expected answers, including out-of-scope ones |
-| `test_run.json` | Output of the latest run: question, expected answer, actual answer, source, confidence (overwritten each run) |
-| `test_run_before.json` | The first run, before the fixes, kept for comparison |
+| File                       | What it is                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `policy/`                  | The split Mock Bank policy files searched by `bot.py`                                                         |
+| `policy.md`                | The original single-file policy used by `ask.py`                                                              |
+| `ask.py`                   | Sends questions to Claude with the policy as context and records the answers                                  |
+| `bot.py`                   | Runs the terminal support bot with BM25 retrieval over the files in `policy/`                                 |
+| `bot_test_questions.json`  | Batch questions and expected-answer metadata for the multi-file support bot                                   |
+| `bot_test_run.json`        | Batch output from `bot.py --batch`                                                                            |
+| `test_questions.json`      | Test questions with expected answers, including out-of-scope ones                                             |
+| `test_run.json`            | Output of the latest run: question, expected answer, actual answer, source, confidence (overwritten each run) |
+| `test_run_before_fix.json` | The first run, before the fixes, kept for comparison                                                          |
