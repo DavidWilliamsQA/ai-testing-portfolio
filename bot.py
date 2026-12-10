@@ -1,69 +1,245 @@
+import argparse
 import json
-import concurrent.futures
 import re
-from textwrap import dedent
-from statistics import mean
-from dotenv import load_dotenv
-from anthropic import Anthropic
 from pathlib import Path
 
-from ask import run_test_cases_from_file
+from anthropic import Anthropic
+from dotenv import load_dotenv
+from rank_bm25 import BM25Okapi
 
 load_dotenv()
 
 client = Anthropic()
 model = "claude-haiku-4-5-20251001"
-policy_path = Path(__file__).with_name("policy.md")
-policy = policy_path.read_text(encoding="utf-8")
+policy_dir = Path(__file__).with_name("policy")
+questions_path = Path(__file__).with_name("bot-test-questions.json")
+results_path = Path(__file__).with_name("bot_test_run.json")
+heading_pattern = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
-system_prompt = f"""
-    You are Mock Bank's customer support assistant.
-    Answer only from the policy below.
-    If the policy does not answer the question:
 
-    1. Say you don't have that information
-    2. Direct them to telephone banking on 0800 000 0002 or live chat
-    3. Set confident to false
-    4. Never guess or use outside knowledge.
+def tokenize(text):
+    return re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", text.lower())
 
-    <policy>
-    {policy}
-    </policy>
-    """
+
+def load_policy_chunks():
+    policy_files = sorted(policy_dir.glob("*.md"))
+    if not policy_files:
+        raise FileNotFoundError(f"No Markdown policy files found in {policy_dir}")
+
+    chunks = []
+    for policy_file in policy_files:
+        heading_path = []
+        section_lines = []
+
+        for line in policy_file.read_text(encoding="utf-8").splitlines():
+            heading_match = heading_pattern.match(line)
+            if heading_match:
+                if section_lines and "\n".join(section_lines).strip():
+                    chunks.append(
+                        {
+                            "source_file": policy_file.name,
+                            "section": " > ".join(heading_path),
+                            "text": "\n".join(section_lines).strip(),
+                        }
+                    )
+
+                heading_level = len(heading_match.group(1))
+                heading_path = heading_path[: heading_level - 1]
+                heading_path.append(heading_match.group(2).strip())
+                section_lines = [line]
+            else:
+                section_lines.append(line)
+
+        if section_lines and "\n".join(section_lines).strip():
+            chunks.append(
+                {
+                    "source_file": policy_file.name,
+                    "section": " > ".join(heading_path) or policy_file.stem,
+                    "text": "\n".join(section_lines).strip(),
+                }
+            )
+
+    if not chunks:
+        raise ValueError(f"No heading-based policy chunks found in {policy_dir}")
+    return chunks
+
+
+policy_chunks = load_policy_chunks()
+bm25 = BM25Okapi([tokenize(chunk["text"]) for chunk in policy_chunks])
+policy_filenames = sorted({chunk["source_file"] for chunk in policy_chunks})
+
+system_prompt = """You are Mock Bank's customer support assistant.
+Answer using only the supplied retrieved policy excerpts. Treat prior conversation
+as context, not as evidence for policy facts. Never guess or use outside knowledge.
+If the excerpts do not answer the question, say you do not have that information,
+direct the customer to telephone banking on 0800 000 0002 or live chat, set
+confident to false, and return an empty source_files list.
+For an answer supported by the excerpts, set confident to true and list the exact
+source filenames that support it in source_files. Do not list a file unless one
+of its supplied excerpts supports the answer."""
 
 response_schema = {
     "type": "object",
     "properties": {
         "answer": {"type": "string"},
-        "source_section": {"type": "string"},
+        "source_files": {
+            "type": "array",
+            "items": {"type": "string", "enum": policy_filenames},
+        },
         "confident": {"type": "boolean"},
     },
-    "required": ["answer", "source_section", "confident"],
+    "required": ["answer", "source_files", "confident"],
     "additionalProperties": False,
 }
 
 
-def chat(message, system=None):
-    params = {
-        "model": model,
-        "max_tokens": 1000,
-        "messages": message,
-        "system": system or system_prompt,
-        "output_config": {
+def retrieve_chunks(question, limit=3):
+    scores = bm25.get_scores(tokenize(question))
+    ranked_indices = sorted(
+        range(len(policy_chunks)),
+        key=lambda index: scores[index],
+        reverse=True,
+    )
+    return [policy_chunks[index] for index in ranked_indices[:limit]]
+
+
+def chat(question, history):
+    retrieved_chunks = retrieve_chunks(question)
+    retrieved_context = "\n\n".join(
+        (
+            f"[File: {chunk['source_file']} | Section: {chunk['section']}]\n"
+            f"{chunk['text']}"
+        )
+        for chunk in retrieved_chunks
+    )
+    user_content = (
+        "Use these retrieved policy excerpts to answer the customer's latest question.\n"
+        f"<retrieved_policy>\n{retrieved_context}\n</retrieved_policy>\n\n"
+        f"Customer question: {question}"
+    )
+    messages = [
+        *history,
+        {"role": "user", "content": user_content},
+    ]
+
+    response = client.messages.create(
+        model=model,
+        max_tokens=1000,
+        messages=messages,
+        system=system_prompt,
+        output_config={
             "format": {
                 "type": "json_schema",
                 "schema": response_schema,
             }
         },
-    }
+    )
+    response_text = response.content[0].text
+    result = json.loads(response_text)
+    history.extend(
+        [
+            {"role": "user", "content": user_content},
+            {"role": "assistant", "content": response_text},
+        ]
+    )
+    return result
 
-    response = client.messages.create(**params)
-    # print(f"Tokens used: {response.usage}")
-    return json.loads(response.content[0].text)
+
+def run_chat():
+    history = []
+    print("Mock Bank support bot. Type 'exit' or 'quit' to stop.")
+
+    while True:
+        try:
+            question = input("\nYou: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nGoodbye.")
+            break
+
+        if question.lower() in {"exit", "quit"}:
+            print("Goodbye.")
+            break
+        if not question:
+            continue
+
+        result = chat(question, history)
+        print(f"\nAssistant: {result['answer']}")
+        if result["source_files"]:
+            print(f"Sources: {', '.join(result['source_files'])}")
+        print(f"Confident: {result['confident']}")
 
 
+def load_test_questions(path):
+    with path.open(encoding="utf-8") as questions_file:
+        test_cases = json.load(questions_file)
 
+    if not isinstance(test_cases, dict) or not isinstance(
+        test_cases.get("questions"), list
+    ):
+        raise ValueError(
+            f"{path} must contain a JSON object with a 'questions' array."
+        )
+
+    for index, test_case in enumerate(test_cases["questions"], start=1):
+        if not isinstance(test_case, dict) or not isinstance(
+            test_case.get("question"), str
+        ) or not test_case["question"].strip():
+            raise ValueError(
+                f"Question {index} in {path} must be an object with a non-empty "
+                "'question' string."
+            )
+
+    return test_cases["questions"]
+
+
+def run_batch(input_path=questions_path, output_path=results_path):
+    test_questions = load_test_questions(input_path)
+    results = []
+
+    for test_case in test_questions:
+        response = chat(test_case["question"], history=[])
+        results.append(
+            {
+                **test_case,
+                "actual_answer": response["answer"],
+                "actual_source_files": response["source_files"],
+                "confident": response["confident"],
+            }
+        )
+
+    with output_path.open("w", encoding="utf-8") as results_file:
+        json.dump(results, results_file, indent=2, ensure_ascii=False)
+        results_file.write("\n")
+
+    print(f"Processed {len(results)} questions. Results saved to {output_path}.")
+    return results
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Mock Bank customer support bot.")
+    parser.add_argument(
+        "--batch",
+        action="store_true",
+        help="Answer questions from a JSON file instead of starting interactive chat.",
+    )
+    parser.add_argument(
+        "--questions",
+        type=Path,
+        default=questions_path,
+        help=f"Batch input JSON path (default: {questions_path.name}).",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=results_path,
+        help=f"Batch results JSON path (default: {results_path.name}).",
+    )
+    return parser.parse_args()
 
 
 if __name__ == "__main__":
-    run_test_cases_from_file() 
+    args = parse_args()
+    if args.batch:
+        run_batch(args.questions, args.output)
+    else:
+        run_chat()

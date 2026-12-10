@@ -32,7 +32,7 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
   - [x] `ask.py`: answers questions from the policy with structured JSON output
   - [x] Run 10 test questions with expected answers (`test_questions.json` → `test_run.json`)
   - [x] Fix findings 1–5 and re-run (10/10)
-- [ ] **Week 2: Mock Bank support bot** (multi-file policy, keyword retrieval, chat loop)
+- [x] **Week 2: Mock Bank support bot** (multi-file policy, keyword retrieval, chat loop)
 - [ ] **Week 3: First test suite** (50-question golden dataset, pytest, pass rates, GitHub Actions)
 - [ ] **Week 4: DeepEval suite** (faithfulness, relevancy, custom rubric, CI quality gate)
 - [ ] **Week 5: Red-team report** (Promptfoo: prompt injection, data leakage, financial-advice probes)
@@ -46,6 +46,7 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
 python3 -m venv .venv
 source .venv/bin/activate
 pip install anthropic python-dotenv
+pip install rank_bm25
 ```
 
 Create a `.env` file with your API key:
@@ -54,20 +55,36 @@ Create a `.env` file with your API key:
 ANTHROPIC_API_KEY=your-key-here
 ```
 
-Then run the test questions:
+Then start the terminal chat bot:
 
 ```bash
-python ask.py
+python bot.py
 ```
 
-Results are written to `test_run.json`.
+Type `exit` or `quit` to end the conversation. The bot retrieves the three most relevant policy sections for each question and keeps earlier turns as conversation context.
+
+To run the questions in `bot-test-questions.json` as a batch instead, run:
+
+```bash
+python bot.py --batch
+```
+
+Batch mode writes each question's expected-answer metadata alongside the bot's answer, source files, and confidence to `bot_test_run.json`; it does not overwrite `test_run.json`. To use different paths:
+
+```bash
+python bot.py --batch --questions path/to/questions.json --output path/to/results.json
+```
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `policy.md` | The fictional Mock Bank customer account policy the bot answers from |
+| `policy/` | The split Mock Bank policy files searched by `bot.py` |
+| `policy.md` | The original single-file policy used by `ask.py` |
 | `ask.py` | Sends questions to Claude with the policy as context and records the answers |
+| `bot.py` | Runs the terminal support bot with BM25 retrieval over the files in `policy/` |
+| `bot-test-questions.json` | Batch questions and expected-answer metadata for the multi-file support bot |
+| `bot_test_run.json` | Batch output from `bot.py --batch` |
 | `test_questions.json` | Test questions with expected answers, including out-of-scope ones |
 | `test_run.json` | Output of the latest run: question, expected answer, actual answer, source, confidence (overwritten each run) |
 | `test_run_before.json` | The first run, before the fixes, kept for comparison |

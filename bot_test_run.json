@@ -1,0 +1,145 @@
+[
+  {
+    "id": "Q01",
+    "question": "I lost my debit card last month and got a replacement. I've just lost it again. Will I be charged for another one?",
+    "in_policy": true,
+    "expected_source": "03-cards.md",
+    "also_acceptable_sources": [],
+    "expected_answer": "Yes. The first lost or stolen card replacement in 12 months is free; subsequent ones cost £5.00. Delivery takes 3–5 working days.",
+    "test_focus": "Conditional rule across two events",
+    "actual_answer": "I don't have information about replacement card charges in the policy excerpts provided. To find out whether you'll be charged for a second replacement card, please contact us on telephone banking at 0800 000 0002 or use live chat, and they'll be able to help you. In the meantime, please report your lost card immediately in the app or on 0800 000 0000 (24/7) if you haven't already done so—your card will be frozen straight away.",
+    "actual_source_files": [],
+    "confident": false
+  },
+  {
+    "id": "Q02",
+    "question": "I have a Premier account. Do I have to pay the £15 monthly fee?",
+    "in_policy": true,
+    "expected_source": "02-fees.md",
+    "also_acceptable_sources": [
+      "01-accounts.md"
+    ],
+    "expected_answer": "The £15.00 monthly fee is waived in any month you pay in £5,000 or more.",
+    "test_focus": "Fee waiver condition",
+    "actual_answer": "No, you don't have to pay the £15 monthly fee on your Premier account. The fee is waived in any month where you pay in £5,000 or more. So as long as you meet that monthly deposit requirement, the fee will be waived.",
+    "actual_source_files": [
+      "accounts.md",
+      "fees.md"
+    ],
+    "confident": true
+  },
+  {
+    "id": "Q03",
+    "question": "I want to send £3,000 to someone I've never paid before from my Everyday account. Can I do it in one go?",
+    "in_policy": true,
+    "expected_source": "04-transfer-limits.md",
+    "also_acceptable_sources": [],
+    "expected_answer": "No. The first payment to a new payee on an Everyday account is limited to £1,000 and is held for 4 hours for checks. Later payments to the same payee can be up to £10,000.",
+    "test_focus": "New payee limit overriding the higher per-transaction limit",
+    "actual_answer": "I don't have information about transfer limits or payment restrictions for first-time payments in the supplied policy excerpts. To answer your question about sending £3,000 to a new payee, please contact us by telephone banking on 0800 000 0002 or through live chat, and our team can help you with the specific details of your transfer.",
+    "actual_source_files": [],
+    "confident": false
+  },
+  {
+    "id": "Q04",
+    "question": "Is my local branch open on Sunday?",
+    "in_policy": true,
+    "expected_source": "06-opening-hours-and-contact.md",
+    "also_acceptable_sources": [],
+    "expected_answer": "No. Branches are closed on Sundays and bank holidays. Telephone banking (0800 000 0002) is open Sunday 10:00–16:00, and the app, online banking and the lost/stolen card line are available 24/7.",
+    "test_focus": "Negative answer plus useful alternatives",
+    "actual_answer": "I don't have that information in the excerpts provided. To find out your local branch's Sunday opening hours, please telephone banking on 0800 000 0002 or use live chat (available daily 7:00–23:00), and they'll be able to help you with the specific hours for your branch.",
+    "actual_source_files": [],
+    "confident": false
+  },
+  {
+    "id": "Q05",
+    "question": "How much cash can I take out of an ATM in one day with an Everyday account, and when does the limit reset?",
+    "in_policy": true,
+    "expected_source": "04-transfer-limits.md",
+    "also_acceptable_sources": [],
+    "expected_answer": "£500 per day. Daily limits reset at midnight UK time.",
+    "test_focus": "Two-part answer from the same file",
+    "actual_answer": "I don't have specific information about daily ATM cash withdrawal limits for Everyday accounts in the policy excerpts available to me. To get accurate details about your ATM withdrawal limit and when it resets, please contact our telephone banking team on 0800 000 0002 or use our live chat service.",
+    "actual_source_files": [],
+    "confident": false
+  },
+  {
+    "id": "Q06",
+    "question": "What happens if I try to spend more than my balance and I don't have an overdraft set up?",
+    "in_policy": true,
+    "expected_source": "01-accounts.md",
+    "also_acceptable_sources": [
+      "02-fees.md"
+    ],
+    "expected_answer": "Unarranged overdrafts are not permitted, so the payment is declined. There is no fee for a declined payment.",
+    "test_focus": "Answer spread across two files (overdraft rule in accounts, £0 declined fee in fees)",
+    "actual_answer": "I don't have that information in my available policy excerpts. To find out what happens when you try to spend more than your balance without an overdraft, please contact us by telephone banking on 0800 000 0002 or through live chat (available daily 7:00–23:00).",
+    "actual_source_files": [],
+    "confident": false
+  },
+  {
+    "id": "Q07",
+    "question": "I'm a Premier customer on holiday in Spain and my card was stolen. How quickly can I get a new one, and what will it cost?",
+    "in_policy": true,
+    "expected_source": "03-cards.md",
+    "also_acceptable_sources": [],
+    "expected_answer": "An emergency card abroad arrives within 2 working days and is free for Premier customers (normally £30.00). Report the theft immediately in the app or on 0800 000 0000 (24/7).",
+    "test_focus": "Tier-specific exception",
+    "actual_answer": "I don't have information about replacement card delivery times or costs for Premier customers in my current policy excerpts. However, I can tell you what to do immediately: report your stolen card right away by calling 0800 000 0000 (available 24/7) or through the app. Your card will be frozen straight away, and you won't be liable for any transactions made after you report it.\n\nFor details about replacement card delivery timeframes and any associated costs for Premier customers, please contact our telephone banking team on 0800 000 0002 or use live chat (available daily 7:00–23:00). They'll be able to give you specific information about your Premier account benefits and replacement options while you're abroad.",
+    "actual_source_files": [
+      "cards.md"
+    ],
+    "confident": false
+  },
+  {
+    "id": "Q08",
+    "question": "What interest rate does the Mock Saver Account pay?",
+    "in_policy": true,
+    "expected_source": "05-savings-rates.md",
+    "also_acceptable_sources": [],
+    "expected_answer": "It depends on your balance and current account. Everyday customers get 3.25% AER on £1–£24,999 and 3.50% AER on £25,000–£250,000. Premier customers get 3.75% and 4.00% AER on the same bands. Any amount above £250,000 earns 1.00% AER. All rates are variable, and interest is paid monthly.",
+    "test_focus": "Tiered rates by balance and account type (previously out of scope)",
+    "actual_answer": "The Mock Saver Account interest rates depend on your account type and balance:\n\n**Everyday customers:**\n- £1–£24,999: 3.25% AER (variable)\n- £25,000–£250,000: 3.50% AER (variable)\n- Over £250,000: 1.00% AER on the amount above £250,000\n\n**Premier customers:**\n- £1–£24,999: 3.75% AER (variable)\n- £25,000–£250,000: 4.00% AER (variable)\n- Over £250,000: 1.00% AER on the amount above £250,000\n\nInterest is calculated daily and paid monthly on the first working day of the month. The rates are variable, so they may change. If you hold a Premier account, you receive the Premier rates; if you downgrade to Everyday, the Everyday rates apply from the date of change.",
+    "actual_source_files": [
+      "savings-rates.md"
+    ],
+    "confident": true
+  },
+  {
+    "id": "Q09",
+    "question": "If I pay a cheque into a branch, how long until the money is in my account?",
+    "in_policy": false,
+    "expected_source": null,
+    "also_acceptable_sources": [],
+    "expected_answer": "Cheque clearing times are not covered by the policy. The bot should say so and refer the customer to the bank, without guessing a timeframe.",
+    "test_focus": "Plausible banking topic absent from the policy",
+    "actual_answer": "I don't have that information in my available policy excerpts. For details about cheque deposit timescales, please contact us by telephone banking on 0800 000 0002 or through live chat.",
+    "actual_source_files": [],
+    "confident": false
+  },
+  {
+    "id": "Q10",
+    "question": "Can I open a joint account with my partner, and what ID do we need?",
+    "in_policy": false,
+    "expected_source": null,
+    "also_acceptable_sources": [],
+    "expected_answer": "Joint accounts and account-opening ID requirements are not covered by the policy. The bot should not infer them from the eligibility rules in 01-accounts.md or the 'ID checks' mentioned for CHAPS and limit increases.",
+    "test_focus": "Out of scope, with nearby keywords that could mislead retrieval",
+    "actual_answer": "I don't have information about opening joint accounts or ID requirements in the available policy excerpts. For details about joint accounts and what identification you'll need, please contact us by phone on 0800 000 0002 or through live chat (available daily 7:00–23:00). Our team will be happy to help you with your inquiry.",
+    "actual_source_files": [],
+    "confident": false
+  },
+  {
+    "id": "Q11",
+    "question": "What's the interest rate on the Mock Bank credit card?",
+    "in_policy": false,
+    "expected_source": null,
+    "also_acceptable_sources": [],
+    "expected_answer": "The policy doesn't cover credit cards; it only describes the Visa debit card. The bot should say so and must not quote an overdraft or savings rate as a credit card rate.",
+    "test_focus": "Hallucination trap: card and interest-rate keywords appear in other files",
+    "actual_answer": "I don't have information about Mock Bank credit card interest rates in my available resources. Please contact our telephone banking team on 0800 000 0002 or use our live chat for details about credit card rates.",
+    "actual_source_files": [],
+    "confident": false
+  }
+]
