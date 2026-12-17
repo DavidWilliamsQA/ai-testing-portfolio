@@ -29,6 +29,8 @@ SYNONYMS = {
     "never paid": "new payee",
     "cash machine": "atm",
     "lost": "lost replacement",
+    "scam": "app scam reimbursement",
+    "tricked": "scam",
 }
 
 

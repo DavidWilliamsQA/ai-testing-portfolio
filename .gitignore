@@ -1,3 +1,4 @@
 .venv
 .env
 category_pass_rates.html
+__pycache__

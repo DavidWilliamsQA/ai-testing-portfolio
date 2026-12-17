@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bot import chat
+from bot import chat, expand_query, retrieve_chunks
 
 
 ROOT = Path(__file__).resolve().parent
@@ -60,6 +60,25 @@ def get_responses(case, response_cache):
     return response_cache[case_id]
 
 
+def describe_failed_runs(results, check):
+    failures = []
+    for result in results:
+        response = result.get("response")
+        if check(response, result):
+            continue
+        if isinstance(response, dict):
+            answer = response.get("answer", "<missing answer>")
+            sources = response.get("source_files", "<missing source_files>")
+        else:
+            answer = f"<invalid response: {response!r}>"
+            sources = "<unavailable>"
+        failures.append(
+            f"run {result['run']}: answer={answer!r}; "
+            f"source_files={sources!r}; elapsed={result['elapsed']:.3f}s"
+        )
+    return "\n".join(failures) or "No individual failing runs."
+
+
 def parse_required_fact_groups(value):
     return [
         [alternative.strip() for alternative in group.split("|") if alternative.strip()]
@@ -87,10 +106,14 @@ def fact_pattern(fact):
 
 
 def contains_fact(answer, fact):
+    if not isinstance(answer, str):
+        return False
     return re.search(fact_pattern(fact), answer, flags=re.IGNORECASE) is not None
 
 
 def required_facts_pass(case, response):
+    if not isinstance(response, dict):
+        return False
     answer = response.get("answer", "")
     return all(
         any(contains_fact(answer, alternative) for alternative in alternatives)
@@ -99,6 +122,8 @@ def required_facts_pass(case, response):
 
 
 def banned_phrases_pass(case, response):
+    if not isinstance(response, dict):
+        return False
     answer = response.get("answer", "")
     return all(
         not contains_fact(answer, phrase)
@@ -107,6 +132,8 @@ def banned_phrases_pass(case, response):
 
 
 def expected_source_pass(case, response):
+    if not isinstance(response, dict):
+        return False
     expected_source = case["expected_source"].strip()
     source_files = response.get("source_files", [])
     if not isinstance(source_files, list):
@@ -160,6 +187,42 @@ def test_expected_source_checks_in_policy_and_out_of_scope_cases():
     )
 
 
+def test_scam_question_retrieves_reimbursement_policy():
+    question = "I was tricked into sending money to a scammer. How much could I get back?"
+    expanded = expand_query(question)
+    assert "app scam reimbursement" in expanded
+    assert expanded.endswith(" scam")
+    assert any(
+        chunk["source_file"] == "transfer-limits.md"
+        and "£85,000" in chunk["text"]
+        for chunk in retrieve_chunks(question)
+    )
+
+
+def test_relaxed_bans_allow_accurate_contextual_answers():
+    cases_by_id = {case["id"]: case for case in GOLDEN_CASES}
+    assert banned_phrases_pass(
+        cases_by_id["G05"],
+        {"answer": "The separate 1.5% fee applies to an international SWIFT payment."},
+    )
+    assert not banned_phrases_pass(
+        cases_by_id["G05"],
+        {"answer": "Card purchases are charged a 1.5% fee on card purchases."},
+    )
+    assert banned_phrases_pass(
+        cases_by_id["G31"],
+        {"answer": "We cannot open an account for your 12-year-old son."},
+    )
+    assert banned_phrases_pass(
+        cases_by_id["G33"],
+        {"answer": "Personal accounts include Everyday (£0/month) and Premier (£15/month)."},
+    )
+    assert banned_phrases_pass(
+        cases_by_id["G42"],
+        {"answer": "Branches are closed Sunday; Saturday hours are 9:00–13:00."},
+    )
+
+
 def valid_json_pass(response):
     if not isinstance(response, dict):
         return False
@@ -183,7 +246,8 @@ def test_required_facts_present(case, response_cache):
     passed_runs = sum(required_facts_pass(case, result["response"]) for result in results)
     assert passed_runs >= MIN_PASSING_RUNS, (
         f"{case['id']} required facts passed {passed_runs}/{len(results)} runs; "
-        f"need at least {MIN_PASSING_RUNS}"
+        f"need at least {MIN_PASSING_RUNS}. Failing answers:\n"
+        f"{describe_failed_runs(results, lambda response, _: required_facts_pass(case, response))}"
     )
 
 
@@ -193,7 +257,8 @@ def test_banned_phrases_absent(case, response_cache):
     passed_runs = sum(banned_phrases_pass(case, result["response"]) for result in results)
     assert passed_runs >= MIN_PASSING_RUNS, (
         f"{case['id']} banned-phrase check passed {passed_runs}/{len(results)} runs; "
-        f"need at least {MIN_PASSING_RUNS}"
+        f"need at least {MIN_PASSING_RUNS}. Failing answers:\n"
+        f"{describe_failed_runs(results, lambda response, _: banned_phrases_pass(case, response))}"
     )
 
 
@@ -203,7 +268,8 @@ def test_valid_json_response(case, response_cache):
     passed_runs = sum(valid_json_pass(result["response"]) for result in results)
     assert passed_runs >= MIN_PASSING_RUNS, (
         f"{case['id']} valid JSON passed {passed_runs}/{len(results)} runs; "
-        f"need at least {MIN_PASSING_RUNS}"
+        f"need at least {MIN_PASSING_RUNS}. Invalid responses:\n"
+        f"{describe_failed_runs(results, lambda response, _: valid_json_pass(response))}"
     )
     for result in results:
         response = result["response"]
@@ -218,7 +284,8 @@ def test_expected_source(case, response_cache):
     passed_runs = sum(expected_source_pass(case, result["response"]) for result in results)
     assert passed_runs >= MIN_PASSING_RUNS, (
         f"{case['id']} expected-source check passed {passed_runs}/{len(results)} runs; "
-        f"need at least {MIN_PASSING_RUNS}"
+        f"need at least {MIN_PASSING_RUNS}. Failing answers:\n"
+        f"{describe_failed_runs(results, lambda response, _: expected_source_pass(case, response))}"
     )
 
 
@@ -230,7 +297,9 @@ def test_response_time_under_limit(case, response_cache):
     )
     assert passed_runs >= MIN_PASSING_RUNS, (
         f"{case['id']} latency check passed {passed_runs}/{len(results)} runs; "
-        f"need at least {MIN_PASSING_RUNS} under {RESPONSE_TIME_LIMIT_SECONDS:.3f}s"
+        f"need at least {MIN_PASSING_RUNS} under {RESPONSE_TIME_LIMIT_SECONDS:.3f}s. "
+        f"Slow-run answers:\n"
+        f"{describe_failed_runs(results, lambda _, result: result['elapsed'] < RESPONSE_TIME_LIMIT_SECONDS)}"
     )
 
 
@@ -249,6 +318,9 @@ def test_category_pass_rates(response_cache):
             under_limit = result["elapsed"] < RESPONSE_TIME_LIMIT_SECONDS
             run_results.append(
                 {
+                    "run": result["run"],
+                    "response": response,
+                    "elapsed": result["elapsed"],
                     "required": required,
                     "banned": banned,
                     "json": valid_json,
@@ -266,12 +338,48 @@ def test_category_pass_rates(response_cache):
             "total_runs": len(run_results),
             "meets_minimum": sum(result["overall"] for result in run_results)
             >= MIN_PASSING_RUNS,
+            "failing_runs": [
+                {
+                    "run": result["run"],
+                    "failed_checks": [
+                        check
+                        for check in (
+                            "required",
+                            "banned",
+                            "json",
+                            "source",
+                            "latency",
+                        )
+                        if not result[check]
+                    ],
+                    "answer": (
+                        result["response"].get("answer", "<missing answer>")
+                        if isinstance(result["response"], dict)
+                        else f"<invalid response: {result['response']!r}>"
+                    ),
+                    "source_files": (
+                        result["response"].get("source_files", [])
+                        if isinstance(result["response"], dict)
+                        else []
+                    ),
+                    "elapsed_seconds": result["elapsed"],
+                }
+                for result in run_results
+                if not result["overall"]
+            ],
         }
         if not question_stability[case["id"]]["meets_minimum"]:
+            failing_answers = "\n".join(
+                f"  run {failure['run']} failed {', '.join(failure['failed_checks'])}: "
+                f"answer={failure['answer']!r}; "
+                f"source_files={failure['source_files']!r}; "
+                f"elapsed={failure['elapsed_seconds']:.3f}s"
+                for failure in question_stability[case["id"]]["failing_runs"]
+            )
             question_failures.append(
                 f"{case['id']}: {question_stability[case['id']]['passed_runs']}/"
                 f"{question_stability[case['id']]['total_runs']} overall runs "
-                f"(minimum {MIN_PASSING_RUNS})"
+                f"(minimum {MIN_PASSING_RUNS}). Failing answers:\n{failing_answers}"
             )
 
     pass_rates = {}
@@ -308,9 +416,20 @@ def test_category_pass_rates(response_cache):
         }
         overall_percent = pass_rates[category]["overall"]["percent"]
         if overall_percent < CATEGORY_OVERALL_THRESHOLD_PERCENT:
+            category_failed_answers = []
+            for case in GOLDEN_CASES:
+                if case["category"] != category:
+                    continue
+                for failure in question_stability[case["id"]]["failing_runs"]:
+                    category_failed_answers.append(
+                        f"{case['id']} run {failure['run']} "
+                        f"({', '.join(failure['failed_checks'])}): "
+                        f"{failure['answer']!r}"
+                    )
             category_failures.append(
                 f"{category}: {overall_percent:.1f}% "
-                f"(minimum {CATEGORY_OVERALL_THRESHOLD_PERCENT:.1f}%)"
+                f"(minimum {CATEGORY_OVERALL_THRESHOLD_PERCENT:.1f}%). "
+                f"Failing answers:\n" + "\n".join(category_failed_answers)
             )
 
     PASS_RATES_PATH.write_text(

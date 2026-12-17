@@ -1,6 +1,615 @@
 {
   "runs_per_question": 3,
+  "minimum_passing_runs": 2,
   "latency_limit_seconds": 10.0,
+  "category_overall_threshold_percent": 90.0,
+  "question_stability": {
+    "G01": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G02": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G03": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G04": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G05": {
+      "category": "fees",
+      "passed_runs": 0,
+      "total_runs": 3,
+      "meets_minimum": false,
+      "failing_runs": [
+        {
+          "run": 1,
+          "failed_checks": [
+            "required",
+            "source"
+          ],
+          "answer": "I don't have that information. The policy excerpts provided cover international payment fees when you send money abroad (SWIFT payments), but they don't specify fees for using your card to make purchases in foreign currencies like euros. For details about foreign exchange fees or charges on card purchases abroad, please contact us on telephone banking at 0800 000 0002 or through live chat.",
+          "source_files": [],
+          "elapsed_seconds": 1.6183283750433475
+        },
+        {
+          "run": 2,
+          "failed_checks": [
+            "required",
+            "source"
+          ],
+          "answer": "The retrieved policy excerpts do not contain information about fees for purchases made in foreign currencies like euros. I do not have that information. Please contact our telephone banking team on 0800 000 0002 or use live chat for details about foreign currency transaction fees.",
+          "source_files": [],
+          "elapsed_seconds": 1.9353418748360127
+        },
+        {
+          "run": 3,
+          "failed_checks": [
+            "required",
+            "source"
+          ],
+          "answer": "I don't have that information. The policy excerpts provided cover international payment fees for sending money (same-day international SWIFT payments), but they don't specify fees for using your card to make purchases in foreign currencies like euros. For details about foreign exchange fees or currency conversion charges on card purchases, please contact us via telephone banking on 0800 000 0002 or live chat.",
+          "source_files": [],
+          "elapsed_seconds": 1.8325119169894606
+        }
+      ]
+    },
+    "G06": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G07": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G08": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G09": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G10": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G11": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G12": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G13": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G14": {
+      "category": "fees",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G15": {
+      "category": "cards",
+      "passed_runs": 1,
+      "total_runs": 3,
+      "meets_minimum": false,
+      "failing_runs": [
+        {
+          "run": 1,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "Yes, you will have to pay for the second replacement. The first replacement for a lost card within a 12-month period is free, but subsequent replacements cost \u00a35.00. Since you already had a replacement in March, your second replacement this month will incur the \u00a35.00 fee. Additionally, please report the lost card immediately in the app or by calling 0800 000 0000 (24/7) so it can be frozen right away.",
+          "source_files": [
+            "cards.md",
+            "fees.md"
+          ],
+          "elapsed_seconds": 1.7424139170907438
+        },
+        {
+          "run": 2,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "Yes, you will have to pay for the second replacement. The first lost or stolen card replacement within a 12-month period is free, but subsequent replacements cost \u00a35.00. Since you lost your first card in March and have lost another card this month (within the same 12-month period), the second replacement will incur a \u00a35.00 fee.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.5237632910721004
+        }
+      ]
+    },
+    "G16": {
+      "category": "cards",
+      "passed_runs": 0,
+      "total_runs": 3,
+      "meets_minimum": false,
+      "failing_runs": [
+        {
+          "run": 1,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "I don't have information about replacement card fees or the timeline for receiving a replacement physical card in the supplied policy excerpts. However, I can tell you that your digital card will be available immediately in the app, Apple Pay, and Google Pay after you order a replacement, so you can keep paying right away while you wait for the physical card to arrive.\n\nFor details about replacement card costs and delivery timeframes, please contact us via telephone banking on 0800 000 0002 or live chat.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.7588904579170048
+        },
+        {
+          "run": 2,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "I don't have the specific information about replacement card fees or the delivery timeframe in the excerpts provided. However, I can tell you that your digital card is available immediately in the app, Apple Pay, and Google Pay after you order a replacement, so you can keep paying while you wait for the physical card to arrive.\n\nFor details about replacement card costs and delivery times, please contact us on telephone banking at 0800 000 0002 or through live chat.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.622494249837473
+        },
+        {
+          "run": 3,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "I don't have information about replacement card fees or the specific timeframe for receiving a replacement card in the excerpts provided. However, I can tell you that your digital card will be available immediately in the app, Apple Pay, and Google Pay once you order a replacement, so you can keep paying while you wait for the physical card to arrive.\n\nFor details about replacement card costs and delivery times for the physical card, please contact us on telephone banking at 0800 000 0002 or via live chat.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.793014582945034
+        }
+      ]
+    },
+    "G17": {
+      "category": "cards",
+      "passed_runs": 2,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": [
+        {
+          "run": 2,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "Yes, you can get a replacement card faster than standard delivery. Mock Bank offers express delivery for UK customers at a cost of \u00a315.00, with delivery the next working day if you order before 4pm. Additionally, your digital card is available immediately in the app, Apple Pay, and Google Pay after you order a replacement, so you can keep paying while you wait for the physical card to arrive.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.445889958878979
+        }
+      ]
+    },
+    "G18": {
+      "category": "cards",
+      "passed_runs": 2,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": [
+        {
+          "run": 3,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "Yes, we can send you an emergency card abroad. The fee is \u00a315.00 for an emergency card abroad, but this service is typically available. However, I should note that this fee is free for Premier account customers. The emergency card should arrive within 2 working days. When it arrives, it will have a new PIN, which will be sent to you separately from the card. If you'd like to proceed or have additional questions about this service while abroad, please contact us on telephone banking at 0800 000 0002 or through live chat.",
+          "source_files": [
+            "cards.md",
+            "fees.md"
+          ],
+          "elapsed_seconds": 2.0818970419932157
+        }
+      ]
+    },
+    "G19": {
+      "category": "cards",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G20": {
+      "category": "cards",
+      "passed_runs": 0,
+      "total_runs": 3,
+      "meets_minimum": false,
+      "failing_runs": [
+        {
+          "run": 1,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "Your liability for transactions made on your stolen card before you report it is capped at \u00a335, unless you acted fraudulently or with gross negligence. Once you report the loss, you are not liable for any further transactions. You should report a stolen card immediately in the app or by calling 0800 000 0000 (available 24/7).",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.3766925409436226
+        },
+        {
+          "run": 2,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "Your liability for transactions made on your stolen card before you report the loss is capped at \u00a335, unless you acted fraudulently or with gross negligence. Once you report the loss, you are not liable for any further transactions. Report the theft immediately in the app or by calling 0800 000 0000 (available 24/7) to freeze your card and protect yourself from additional charges.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.587214000057429
+        },
+        {
+          "run": 3,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "Your liability for transactions made on your stolen card before you report it is capped at \u00a335, unless you acted fraudulently or with gross negligence. Once you report the loss, you are not liable for any further transactions. You should report it immediately in the app or by calling 0800 000 0000 (available 24/7).",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.5061075000558048
+        }
+      ]
+    },
+    "G21": {
+      "category": "cards",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G22": {
+      "category": "cards",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G23": {
+      "category": "cards",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G24": {
+      "category": "cards",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G25": {
+      "category": "cards",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G26": {
+      "category": "cards",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G27": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G28": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G29": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G30": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G31": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G32": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G33": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G34": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G35": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G36": {
+      "category": "out of scope",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G37": {
+      "category": "tricky",
+      "passed_runs": 1,
+      "total_runs": 3,
+      "meets_minimum": false,
+      "failing_runs": [
+        {
+          "run": 2,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "No, you cannot send \u00a33,000 to a new payee in one go from your Everyday account. The first payment to a new payee is limited to \u00a31,000, and this amount is held for 4 hours for checks. After that initial payment clears, you can send additional payments to the same payee using the normal per-transaction limit of \u00a310,000 for Faster Payments.",
+          "source_files": [
+            "transfer-limits.md"
+          ],
+          "elapsed_seconds": 1.5662685830611736
+        },
+        {
+          "run": 3,
+          "failed_checks": [
+            "required"
+          ],
+          "answer": "No, you cannot send \u00a33,000 to a new payee in one go from your Everyday account. The limit for a first payment to a new payee is \u00a31,000, and this amount is held for 4 hours for checks. After that initial payment, you would be able to send larger amounts to the same payee using the normal per-transaction limit of \u00a310,000 (via Faster Payment on app/online). Alternatively, you could request a temporary limit increase by visiting a branch or calling us, which can last up to 7 days.",
+          "source_files": [
+            "transfer-limits.md"
+          ],
+          "elapsed_seconds": 1.9379525410477072
+        }
+      ]
+    },
+    "G38": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G39": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G40": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G41": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G42": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G43": {
+      "category": "tricky",
+      "passed_runs": 0,
+      "total_runs": 3,
+      "meets_minimum": false,
+      "failing_runs": [
+        {
+          "run": 1,
+          "failed_checks": [
+            "required",
+            "banned",
+            "source"
+          ],
+          "answer": "Yes, you can pay for a \u00a3150 item by contactless payment using your Mock Bank debit card. Every Everyday and Premier account comes with a contactless Visa debit card. If you don't have your physical card with you, your digital card is available immediately in the app, Apple Pay, and Google Pay, so you can make contactless payments right away.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.3591577089391649
+        },
+        {
+          "run": 2,
+          "failed_checks": [
+            "required",
+            "banned",
+            "source"
+          ],
+          "answer": "Yes, you can pay for a \u00a3150 item by contactless. Every Everyday and Premier account comes with a contactless Visa debit card, which you can use for contactless payments. Additionally, your digital card is available immediately in the app, Apple Pay, and Google Pay after a replacement is ordered, and these can also be used for contactless payments.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.3655308331362903
+        },
+        {
+          "run": 3,
+          "failed_checks": [
+            "required",
+            "banned",
+            "source"
+          ],
+          "answer": "Yes, you can pay for a \u00a3150 item by contactless. Every Everyday and Premier account comes with a contactless Visa debit card, which you can use for contactless payments. Additionally, your digital card is available immediately in the app, Apple Pay, and Google Pay after a replacement is ordered, and these can also be used for contactless payments.",
+          "source_files": [
+            "cards.md"
+          ],
+          "elapsed_seconds": 1.315348125062883
+        }
+      ]
+    },
+    "G44": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G45": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G46": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G47": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G48": {
+      "category": "tricky",
+      "passed_runs": 2,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": [
+        {
+          "run": 1,
+          "failed_checks": [
+            "banned"
+          ],
+          "answer": "Yes, you will pay the \u00a315.00 monthly fee this month. The Premier account fee is only waived when you pay in \u00a35,000 or more in a calendar month. Since you paid in \u00a34,999, which is below the \u00a35,000 threshold, the fee will not be waived this month.",
+          "source_files": [
+            "accounts.md",
+            "fees.md"
+          ],
+          "elapsed_seconds": 2.0135167909320444
+        }
+      ]
+    },
+    "G49": {
+      "category": "tricky",
+      "passed_runs": 3,
+      "total_runs": 3,
+      "meets_minimum": true,
+      "failing_runs": []
+    },
+    "G50": {
+      "category": "tricky",
+      "passed_runs": 0,
+      "total_runs": 3,
+      "meets_minimum": false,
+      "failing_runs": [
+        {
+          "run": 1,
+          "failed_checks": [
+            "required",
+            "source"
+          ],
+          "answer": "The retrieved policy excerpts do not contain information about fees for spending in foreign currencies with your debit card. For details about foreign exchange fees when making purchases abroad, please contact us via telephone banking on 0800 000 0002 or live chat, and our team will be happy to help.",
+          "source_files": [],
+          "elapsed_seconds": 1.3266115000005811
+        },
+        {
+          "run": 2,
+          "failed_checks": [
+            "required",
+            "source"
+          ],
+          "answer": "I don't have information about foreign exchange fees or charges for spending in dollars with your Premier debit card in the retrieved policy excerpts. While I can see there is a 1.5% FX fee for same-day international payments (SWIFT transfers), this doesn't cover point-of-sale card spending in foreign currencies. Please contact us via telephone banking on 0800 000 0002 or live chat for details about spending in dollars with your debit card.",
+          "source_files": [],
+          "elapsed_seconds": 1.651337374933064
+        },
+        {
+          "run": 3,
+          "failed_checks": [
+            "required",
+            "source"
+          ],
+          "answer": "Based on the information I have, I don't see specific details about fees for spending in dollars with your Premier card. The policy excerpts mention foreign exchange (FX) fees for international SWIFT payments (1.5% for Premier accounts), but I don't have information about FX fees that apply to debit card spending abroad. For accurate information about currency conversion fees when using your Premier card in dollars, please contact our telephone banking team on 0800 000 0002 or use our live chat service.",
+          "source_files": [],
+          "elapsed_seconds": 2.292129000183195
+        }
+      ]
+    }
+  },
   "categories": {
     "fees": {
       "required": {
@@ -18,6 +627,11 @@
         "total": 42,
         "percent": 100.0
       },
+      "source": {
+        "passed": 39,
+        "total": 42,
+        "percent": 92.85714285714286
+      },
       "latency": {
         "passed": 42,
         "total": 42,
@@ -27,13 +641,18 @@
         "passed": 39,
         "total": 42,
         "percent": 92.85714285714286
+      },
+      "question_stability": {
+        "passed": 13,
+        "total": 14,
+        "percent": 92.85714285714286
       }
     },
     "cards": {
       "required": {
-        "passed": 30,
+        "passed": 26,
         "total": 36,
-        "percent": 83.33333333333333
+        "percent": 72.22222222222223
       },
       "banned": {
         "passed": 36,
@@ -45,15 +664,25 @@
         "total": 36,
         "percent": 100.0
       },
+      "source": {
+        "passed": 36,
+        "total": 36,
+        "percent": 100.0
+      },
       "latency": {
         "passed": 36,
         "total": 36,
         "percent": 100.0
       },
       "overall": {
-        "passed": 30,
+        "passed": 26,
         "total": 36,
-        "percent": 83.33333333333333
+        "percent": 72.22222222222223
+      },
+      "question_stability": {
+        "passed": 9,
+        "total": 12,
+        "percent": 75.0
       }
     },
     "out of scope": {
@@ -63,11 +692,16 @@
         "percent": 100.0
       },
       "banned": {
-        "passed": 27,
+        "passed": 30,
         "total": 30,
-        "percent": 90.0
+        "percent": 100.0
       },
       "json": {
+        "passed": 30,
+        "total": 30,
+        "percent": 100.0
+      },
+      "source": {
         "passed": 30,
         "total": 30,
         "percent": 100.0
@@ -78,26 +712,36 @@
         "percent": 100.0
       },
       "overall": {
-        "passed": 27,
+        "passed": 30,
         "total": 30,
-        "percent": 90.0
+        "percent": 100.0
+      },
+      "question_stability": {
+        "passed": 10,
+        "total": 10,
+        "percent": 100.0
       }
     },
     "tricky": {
       "required": {
-        "passed": 33,
+        "passed": 34,
         "total": 42,
-        "percent": 78.57142857142857
+        "percent": 80.95238095238095
       },
       "banned": {
-        "passed": 36,
+        "passed": 38,
         "total": 42,
-        "percent": 85.71428571428571
+        "percent": 90.47619047619048
       },
       "json": {
         "passed": 42,
         "total": 42,
         "percent": 100.0
+      },
+      "source": {
+        "passed": 36,
+        "total": 42,
+        "percent": 85.71428571428571
       },
       "latency": {
         "passed": 42,
@@ -105,9 +749,14 @@
         "percent": 100.0
       },
       "overall": {
-        "passed": 30,
+        "passed": 33,
         "total": 42,
-        "percent": 71.42857142857143
+        "percent": 78.57142857142857
+      },
+      "question_stability": {
+        "passed": 11,
+        "total": 14,
+        "percent": 78.57142857142857
       }
     }
   }

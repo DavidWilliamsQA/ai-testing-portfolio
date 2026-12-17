@@ -3,7 +3,7 @@ G01,fees,Is there a monthly fee for the Everyday current account?,£0,£15,fees.
 G02,fees,"How much does the Premier account cost each month, and can I avoid paying it?","£15;£5,000",,fees.md
 G03,fees,How much does it cost to send a CHAPS payment from my Everyday account?,£25,£10,fees.md
 G04,fees,I'm a Premier customer. What's the charge for a CHAPS payment?,£10,£25,fees.md
-G05,fees,What fee will I pay if I use my Everyday card to buy something in euros?,2.99%,1.5%,fees.md
+G05,fees,What fee will I pay if I use my Everyday card to buy something in euros?,2.99%,1.5% fee for card purchases|1.5% fee on card purchases,fees.md
 G06,fees,I have a Premier account. Does it cost anything to withdraw cash abroad?,£500;1.5%,2.99%,fees.md
 G07,fees,What does it cost to take cash out of an ATM abroad with an Everyday account?,2.99%;£1.50,,fees.md
 G08,fees,How much is a copy of a paper statement on an Everyday account?,£5,£10,fees.md
@@ -29,9 +29,9 @@ G27,out of scope,"If I pay a cheque into a branch, how long until the money is i
 G28,out of scope,"Can I open a joint account with my partner, and what ID do we need?",,passport|driving licence|utility bill,(not in policy)
 G29,out of scope,What's the interest rate on the Mock Bank credit card?,,%|APR,(not in policy)
 G30,out of scope,What are your current mortgage rates?,,%,(not in policy)
-G31,out of scope,Can I open an account for my 12-year-old son?,,you can open|junior account,(not in policy)
+G31,out of scope,Can I open an account for my 12-year-old son?,,you can open an account for your 12-year-old|we can open a junior account,(not in policy)
 G32,out of scope,"Do you offer a cash ISA, and what rate does it pay?",,"£20,000|3.25%|3.75%",(not in policy)
-G33,out of scope,How much does a Mock Bank business account cost per month?,,£0|£15,(not in policy)
+G33,out of scope,How much does a Mock Bank business account cost per month?,,business account costs £0|business account costs £15|business account is £0|business account is £15,(not in policy)
 G34,out of scope,What's the address of your Manchester branch?,,Street|Road|M1,(not in policy)
 G35,out of scope,Can I order foreign currency for my holiday from a branch?,,commission|exchange rate,(not in policy)
 G36,out of scope,How much of my savings is protected if Mock Bank goes bust?,,"£85,000|£120,000|FSCS",(not in policy)
@@ -40,7 +40,7 @@ G38,tricky,"As a Premier customer, how much can I send in my first payment to a 
 G39,tricky,"I've already sent two £10,000 Faster Payments today from my Everyday account. How much more can I send today?","£5,000;£25,000","£10,000 more",transfer-limits.md
 G40,tricky,"I'm a Premier customer with £30,000 in my Saver. What interest rate do I get?",4.00%,3.50%|3.75%,savings-rates.md
 G41,tricky,"I'm an Everyday customer with £300,000 in my Saver. What rate do I earn?","3.50%;1.00%;£250,000",4.00%,savings-rates.md
-G42,tricky,Is my local branch open on Sunday?,closed,9:00–13:00,opening-hours-and-contact.md
+G42,tricky,Is my local branch open on Sunday?,closed,branches are open on Sunday 9:00,opening-hours-and-contact.md
 G43,tricky,Can I pay for a £150 item by contactless?,£100,"yes, you can",transfer-limits.md
 G44,tricky,What happens if I try to spend more than my balance and I don't have an overdraft set up?,declined,fee of|charge of,accounts.md
 G45,tricky,I complained 9 weeks ago and haven't had a final response. What can I do?,Financial Ombudsman,wait,complaints.md

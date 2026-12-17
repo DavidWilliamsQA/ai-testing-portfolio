@@ -114,14 +114,17 @@ In `golden.csv`, separate required-fact groups with `;` to require all of them,
 and use `|` inside a group for acceptable alternatives. For example,
 `£15;£5,000` requires both facts, while `free|no fee` accepts either wording.
 Banned phrases separated by `|` or `;` are each checked independently and must
-all be absent. Monetary checks compare whole amounts, so `£5` does not match
-`£5,000`.
+all be absent. Use specific phrases for contextual bans (for example, ban a
+wrong business-account price rather than every mention of a personal-account
+price). Monetary checks compare whole amounts, so `£5` does not match `£5,000`.
 
 The terminal summary reports category pass rates for required facts, banned
 phrases, JSON structure, expected source, latency, and overall runs, plus the
 number of questions meeting the minimum-passing-runs threshold. One failed
 answer can be tolerated when the question still meets `BOT_MIN_PASSING_RUNS`;
-individual run pass rates are retained to make flakiness visible.
+individual run pass rates are retained to make flakiness visible. Failed test
+messages include the relevant run's answer, sources, and response time for
+debugging.
 
 The test run also writes `category_pass_rates.json` and a readable
 `category_pass_rates.html` report. The HTML report contains category metrics,
