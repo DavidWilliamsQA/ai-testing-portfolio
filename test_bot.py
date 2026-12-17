@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bot import chat, expand_query, retrieve_chunks
+from bot import chat, expand_query, retrieve_chunks, system_prompt
 
 
 ROOT = Path(__file__).resolve().parent
@@ -101,7 +101,7 @@ def fact_pattern(fact):
     if amount:
         integer, decimals = amount.groups()
         decimal_part = rf"\.{re.escape(decimals)}" if decimals else r"(?:\.00)?"
-        return rf"(?<![\w£])£{re.escape(integer)}{decimal_part}(?![\d,]|\.\d)"
+        return rf"(?<![\w£])£{re.escape(integer)}{decimal_part}(?!\d|,\d|\.\d)"
     return rf"(?<!\w){re.escape(fact)}(?!\w)"
 
 
@@ -149,6 +149,10 @@ def test_required_fact_delimiters_support_all_and_any():
         ["free"],
         ["working days"],
     ]
+    assert parse_required_fact_groups(cases_by_id["G15"]["must_include"]) == [
+        ["£5"],
+        ["12 months", "12-month"],
+    ]
     assert parse_required_fact_groups(cases_by_id["G50"]["must_include"]) == [
         ["free", "no fee"]
     ]
@@ -163,6 +167,10 @@ def test_required_fact_delimiters_support_all_and_any():
     assert required_facts_pass(alternatives, {"answer": "There is no fee."})
     assert required_facts_pass(alternatives, {"answer": "The replacement is free."})
     assert not required_facts_pass(alternatives, {"answer": "A fee applies."})
+    assert required_facts_pass(
+        cases_by_id["G15"],
+        {"answer": "The first replacement in a 12-month period is free; the next costs £5."},
+    )
 
 
 def test_currency_facts_match_whole_amounts():
@@ -170,6 +178,9 @@ def test_currency_facts_match_whole_amounts():
     assert not contains_fact("The limit is £5,000.", "£5")
     assert not contains_fact("The charge is £5.50.", "£5")
     assert not contains_fact("The charge is £50.", "£5")
+    assert contains_fact("Your liability is capped at £35, unless stated otherwise.", "£35")
+    assert contains_fact("The first payment is £1,000, and held for checks.", "£1,000")
+    assert contains_fact("Express delivery costs £15, subject to availability.", "£15")
 
 
 def test_expected_source_checks_in_policy_and_out_of_scope_cases():
@@ -199,6 +210,58 @@ def test_scam_question_retrieves_reimbursement_policy():
     )
 
 
+@pytest.mark.parametrize(
+    ("question", "expected_file", "expected_fact"),
+    [
+        (
+            "What fee will I pay if I use my Everyday card to buy something in euros?",
+            "fees.md",
+            "Card purchase abroad (non-GBP)",
+        ),
+        (
+            "Is there a fee when I spend in dollars with my Premier card?",
+            "fees.md",
+            "Card purchase abroad (non-GBP)",
+        ),
+        (
+            "My card has snapped in half. How much is a replacement?",
+            "cards.md",
+            "Damaged card",
+        ),
+        (
+            "Can I pay for a £150 item by contactless?",
+            "transfer-limits.md",
+            "Contactless, per transaction",
+        ),
+        (
+            "I'm an Everyday customer abroad and my card was stolen. Can you send me an emergency card?",
+            "cards.md",
+            "Emergency card abroad",
+        ),
+    ],
+)
+def test_reported_questions_retrieve_the_relevant_policy(
+    question, expected_file, expected_fact
+):
+    retrieved_text = "\n".join(
+        chunk["text"]
+        for chunk in retrieve_chunks(question)
+        if chunk["source_file"] == expected_file
+    )
+    assert expected_fact in retrieved_text
+
+
+def test_prompt_guards_payment_limits_and_card_delivery_fees():
+    assert (
+        "Never confirm that a payment or purchase amount is allowed unless the supplied"
+        in system_prompt
+    )
+    assert "say you do not have that information instead of inferring" in system_prompt
+    assert "£15 express delivery fee applies" in system_prompt
+    assert "emergency card delivery abroad has its" in system_prompt
+    assert "own fee and Premier exception" in system_prompt
+
+
 def test_relaxed_bans_allow_accurate_contextual_answers():
     cases_by_id = {case["id"]: case for case in GOLDEN_CASES}
     assert banned_phrases_pass(
@@ -220,6 +283,14 @@ def test_relaxed_bans_allow_accurate_contextual_answers():
     assert banned_phrases_pass(
         cases_by_id["G42"],
         {"answer": "Branches are closed Sunday; Saturday hours are 9:00–13:00."},
+    )
+    assert banned_phrases_pass(
+        cases_by_id["G48"],
+        {"answer": "The fee will not be waived this month because you paid in £4,999."},
+    )
+    assert not banned_phrases_pass(
+        cases_by_id["G48"],
+        {"answer": "The Premier fee is waived this month."},
     )
 
 

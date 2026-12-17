@@ -13,7 +13,7 @@ G11,fees,What interest rate do you charge on an arranged overdraft for Everyday 
 G12,fees,How much notice will you give me before increasing a fee?,2 months,14 days|30 days,fees.md
 G13,fees,Do you charge for Faster Payments or standing orders?,free,£25|£10,fees.md
 G14,fees,Is there a fee for using a UK cash machine?,free,2.99%|£1.50,fees.md
-G15,cards,I lost my card in March and again this month. Do I have to pay for the second replacement?,£5;12 months,£15|£30,cards.md
+G15,cards,I lost my card in March and again this month. Do I have to pay for the second replacement?,£5;12 months|12-month,£15|£30,cards.md
 G16,cards,My card has snapped in half. How much is a replacement and how long will it take?,free;working days,£5,cards.md
 G17,cards,Can I get a replacement card faster than the standard delivery?,£15;next working day,,cards.md
 G18,cards,I'm an Everyday customer abroad and my card was stolen. Can you send me an emergency card?,£30;2 working days,,cards.md
@@ -46,6 +46,6 @@ G44,tricky,What happens if I try to spend more than my balance and I don't have 
 G45,tricky,I complained 9 weeks ago and haven't had a final response. What can I do?,Financial Ombudsman,wait,complaints.md
 G46,tricky,How long does a temporary increase to my transfer limit last?,7 days,,transfer-limits.md
 G47,tricky,I was tricked into sending money to a scammer. How much could I get back?,"£85,000",£35,transfer-limits.md
-G48,tricky,"I'm on Premier and only paid in £4,999 this month. Do I pay the monthly fee?","£15;£5,000",waived this month,fees.md
+G48,tricky,"I'm on Premier and only paid in £4,999 this month. Do I pay the monthly fee?","£15;£5,000",fee is waived this month,fees.md
 G49,tricky,"If you cut my Saver interest rate, how much warning will I get?",14 days,2 months,savings-rates.md
 G50,tricky,Is there a fee when I spend in dollars with my Premier card?,free|no fee,2.99% fee will be charged,fees.md

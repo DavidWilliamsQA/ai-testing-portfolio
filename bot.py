@@ -31,6 +31,12 @@ SYNONYMS = {
     "lost": "lost replacement",
     "scam": "app scam reimbursement",
     "tricked": "scam",
+    "euros": "purchase abroad non-gbp",
+    "dollars": "purchase abroad non-gbp",
+    "abroad": "purchase abroad non-gbp",
+    "snapped": "damaged",
+    "broken": "damaged",
+    "contactless": "contactless per transaction limit",
 }
 
 
@@ -111,7 +117,14 @@ direct the customer to telephone banking on 0800 000 0002 or live chat, set
 confident to false, and return an empty source_files list.
 For an answer supported by the excerpts, set confident to true and list the exact
 source filenames that support it in source_files. Do not list a file unless one
-of its supplied excerpts supports the answer."""
+of its supplied excerpts supports the answer.
+Never confirm that a payment or purchase amount is allowed unless the supplied
+excerpts explicitly state the applicable limit. If the limit is not present,
+say you do not have that information instead of inferring from general card or
+account features.
+Keep card delivery services distinct: the £15 express delivery fee applies to
+UK-only next-working-day delivery, while emergency card delivery abroad has its
+own fee and Premier exception. Never use one service's price for the other."""
 
 response_schema = {
     "type": "object",
