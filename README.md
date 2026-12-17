@@ -68,7 +68,7 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
 python3 -m venv .venv
 source .venv/bin/activate
 pip install anthropic python-dotenv
-pip install rank_bm25
+pip install rank_bm25 pytest
 ```
 
 Create a `.env` file with your API key:
@@ -97,6 +97,20 @@ Batch mode writes each question's expected-answer metadata alongside the bot's a
 python bot.py --batch --questions path/to/questions.json --output path/to/results.json
 ```
 
+Run the 50-case pytest suite with:
+
+```bash
+pytest test_bot.py
+```
+
+Set `BOT_RESPONSE_TIME_LIMIT` to change the per-answer latency limit (default: 10 seconds), and `BOT_RUNS_PER_QUESTION` to change repeated runs (default: 3):
+
+```bash
+BOT_RUNS_PER_QUESTION=3 BOT_RESPONSE_TIME_LIMIT=15 pytest test_bot.py
+```
+
+The terminal summary reports pass rates by CSV category for required facts, banned phrases, JSON structure, latency and overall runs.
+
 ## Files
 
 | File                       | What it is                                                                                                    |
@@ -110,3 +124,5 @@ python bot.py --batch --questions path/to/questions.json --output path/to/result
 | `test_questions.json`      | Test questions with expected answers, including out-of-scope ones                                             |
 | `test_run.json`            | Output of the latest run: question, expected answer, actual answer, source, confidence (overwritten each run) |
 | `test_run_before_fix.json` | The first run, before the fixes, kept for comparison                                                          |
+| `category_pass_rates.json` | Generated pass-rate report after the repeated pytest run                             |
+| `conftest.py`             | Prints the category pass-rate report in the pytest terminal summary                  |

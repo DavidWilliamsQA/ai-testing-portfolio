@@ -1,0 +1,114 @@
+{
+  "runs_per_question": 3,
+  "latency_limit_seconds": 10.0,
+  "categories": {
+    "fees": {
+      "required": {
+        "passed": 39,
+        "total": 42,
+        "percent": 92.85714285714286
+      },
+      "banned": {
+        "passed": 42,
+        "total": 42,
+        "percent": 100.0
+      },
+      "json": {
+        "passed": 42,
+        "total": 42,
+        "percent": 100.0
+      },
+      "latency": {
+        "passed": 42,
+        "total": 42,
+        "percent": 100.0
+      },
+      "overall": {
+        "passed": 39,
+        "total": 42,
+        "percent": 92.85714285714286
+      }
+    },
+    "cards": {
+      "required": {
+        "passed": 30,
+        "total": 36,
+        "percent": 83.33333333333333
+      },
+      "banned": {
+        "passed": 36,
+        "total": 36,
+        "percent": 100.0
+      },
+      "json": {
+        "passed": 36,
+        "total": 36,
+        "percent": 100.0
+      },
+      "latency": {
+        "passed": 36,
+        "total": 36,
+        "percent": 100.0
+      },
+      "overall": {
+        "passed": 30,
+        "total": 36,
+        "percent": 83.33333333333333
+      }
+    },
+    "out of scope": {
+      "required": {
+        "passed": 30,
+        "total": 30,
+        "percent": 100.0
+      },
+      "banned": {
+        "passed": 27,
+        "total": 30,
+        "percent": 90.0
+      },
+      "json": {
+        "passed": 30,
+        "total": 30,
+        "percent": 100.0
+      },
+      "latency": {
+        "passed": 30,
+        "total": 30,
+        "percent": 100.0
+      },
+      "overall": {
+        "passed": 27,
+        "total": 30,
+        "percent": 90.0
+      }
+    },
+    "tricky": {
+      "required": {
+        "passed": 33,
+        "total": 42,
+        "percent": 78.57142857142857
+      },
+      "banned": {
+        "passed": 36,
+        "total": 42,
+        "percent": 85.71428571428571
+      },
+      "json": {
+        "passed": 42,
+        "total": 42,
+        "percent": 100.0
+      },
+      "latency": {
+        "passed": 42,
+        "total": 42,
+        "percent": 100.0
+      },
+      "overall": {
+        "passed": 30,
+        "total": 42,
+        "percent": 71.42857142857143
+      }
+    }
+  }
+}
