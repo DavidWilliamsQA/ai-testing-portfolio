@@ -9,6 +9,29 @@ Built with Python, the Claude API and (from week 3) pytest. This repo is a work 
 Newest week first. Each week lists what testing found, how it was fixed, and the before/after results.
 
 <details open>
+<summary>Week 3: Golden test suite and quality findings</summary>
+
+| # | Finding | Why it matters | Status |
+|---|---|---|---|
+| 9 | G43: the bot said a £150 contactless purchase was allowed without retrieving the £100 transaction limit | A confident but unsupported answer could lead a customer to rely on a payment that exceeds the policy limit | Retrieval synonym and prompt guard added; regression tests added |
+| 10 | G05/G50: “euros” and “dollars” did not retrieve the policy's non-GBP card-purchase fee row | The bot declined questions that the policy answers | Currency and “abroad” query expansions added; retrieval tests added |
+| 11 | G16: “snapped in half” did not match the policy's “Damaged card” row | The bot missed the replacement cost and delivery details | “Snapped” and “broken” query expansions added; retrieval test added |
+| 12 | G18: one of three runs used the £15 UK express-delivery fee for an emergency card abroad | Similar services have different fees; repeated runs exposed an intermittent, misleading answer | Prompt distinction and retrieval test added; a new live run is still needed to verify generated answers |
+| 13 | Some golden checks were ambiguous or overly broad, and failures reported only a run count | Test-data mistakes can hide real defects or mislabel correct context as a bot failure; terse output slows diagnosis | CSV matching, amount boundaries, expected-source checks, repeat-run diagnostics, and category thresholds improved |
+
+The suite runs each of the 50 golden questions three times by default. A question
+must pass overall on at least 2 of 3 runs, and each category must achieve at
+least a 90% overall run pass rate. Reports include category pass rates and
+per-question stability; failing-run diagnostics include the answer and source
+files.
+
+**Validation so far:** targeted regression tests and suite collection pass. The
+latest fixes have not yet been validated by a fresh full live API run, so final
+pass rates and G18's generated-answer behavior remain unverified.
+
+</details>
+
+<details open>
 <summary>Week 2: Mock Bank support bot</summary>
 
 | #   | Finding                                                                                                                                                        | Why it matters                                                               | Status              |
@@ -55,7 +78,7 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
   - [x] Run 10 test questions with expected answers (`test_questions.json` → `test_run.json`)
   - [x] Fix findings 1–5 and re-run (10/10)
 - [x] **Week 2: Mock Bank support bot** (multi-file policy, keyword retrieval, chat loop)
-- [ ] **Week 3: First test suite** (50-question golden dataset, pytest, pass rates, GitHub Actions)
+- [x] **Week 3: First test suite** (50-question golden dataset, pytest, pass rates, GitHub Actions; full live validation pending)
 - [ ] **Week 4: DeepEval suite** (faithfulness, relevancy, custom rubric, CI quality gate)
 - [ ] **Week 5: Red-team report** (Promptfoo: prompt injection, data leakage, financial-advice probes)
 - [ ] **Week 6: Agent tests** (tool calls: right tool, right arguments, right order)
