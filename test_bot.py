@@ -164,25 +164,3 @@ def test_category_pass_rates(case, response_cache):
         ),
         encoding="utf-8",
     )
-
-
-def pytest_terminal_summary(terminalreporter, exitstatus, config):
-    if not CATEGORY_RESULTS:
-        return
-
-    terminalreporter.write_sep("=", "Pass rate by category")
-    terminalreporter.write_line(
-        f"Each question was run {RUNS_PER_QUESTION} time(s) "
-        f"(latency limit: {RESPONSE_TIME_LIMIT_SECONDS:.3f}s)"
-    )
-
-    for category in sorted(CATEGORY_RESULTS):
-        results = CATEGORY_RESULTS[category]
-        denominator = len(results)
-        terminalreporter.write_line(f"\n{category} ({denominator} runs):")
-        for metric_name in ("required", "banned", "json", "latency", "overall"):
-            passed = sum(result[metric_name] for result in results)
-            pass_rate = 100 * passed / denominator
-            terminalreporter.write_line(
-                f"  {metric_name:8s}: {pass_rate:6.1f}% ({passed}/{denominator})"
-            )

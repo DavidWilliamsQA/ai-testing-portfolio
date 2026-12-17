@@ -67,8 +67,7 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install anthropic python-dotenv
-pip install rank_bm25 pytest
+pip install -r requirements.txt
 ```
 
 Create a `.env` file with your API key:
@@ -111,6 +110,28 @@ BOT_RUNS_PER_QUESTION=3 BOT_RESPONSE_TIME_LIMIT=15 pytest test_bot.py
 
 The terminal summary reports pass rates by CSV category for required facts, banned phrases, JSON structure, latency and overall runs.
 
+The test run also writes `category_pass_rates.json` and a readable
+`category_pass_rates.html` report. The HTML report contains the category table
+and expandable raw JSON.
+
+## Run tests in GitHub Actions
+
+The `Bot pytest suite` workflow runs on pushes and pull requests. To enable the
+live API-backed tests, add a repository Actions secret named
+`ANTHROPIC_API_KEY` under **Settings → Secrets and variables → Actions**. The
+suite makes 150 API calls by default (50 questions × 3 runs), so workflow runs
+may incur API usage costs.
+
+You can also start a run manually: open the repository's **Actions** tab, select
+**Bot pytest suite**, choose **Run workflow**, select a branch, and start it.
+Manual runs use the same three runs per question.
+
+Fork pull requests do not receive repository secrets. In that case the
+workflow emits a warning and skips the live API test step; do not expose the
+key using `pull_request_target`. When the suite runs, the JSON and HTML reports
+are uploaded as the `bot-test-reports` workflow artifact and pass rates appear
+in the Actions run summary.
+
 ## Files
 
 | File                       | What it is                                                                                                    |
@@ -125,4 +146,7 @@ The terminal summary reports pass rates by CSV category for required facts, bann
 | `test_run.json`            | Output of the latest run: question, expected answer, actual answer, source, confidence (overwritten each run) |
 | `test_run_before_fix.json` | The first run, before the fixes, kept for comparison                                                          |
 | `category_pass_rates.json` | Generated pass-rate report after the repeated pytest run                             |
-| `conftest.py`             | Prints the category pass-rate report in the pytest terminal summary                  |
+| `category_pass_rates.html` | Readable HTML view of the latest category pass-rate JSON report                      |
+| `conftest.py`             | Prints pytest and Actions summaries and generates the HTML report                    |
+| `requirements.txt`        | Python dependencies for the bot and pytest suite                                    |
+| `.github/workflows/pytest.yml` | GitHub Actions workflow for push, PR and manual test runs                       |
