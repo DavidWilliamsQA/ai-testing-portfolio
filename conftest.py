@@ -6,7 +6,7 @@ from pathlib import Path
 
 REPORT_PATH = Path(__file__).with_name("category_pass_rates.json")
 HTML_REPORT_PATH = Path(__file__).with_name("category_pass_rates.html")
-METRICS = ("required", "banned", "json", "latency", "overall")
+METRICS = ("required", "banned", "json", "source", "latency", "overall")
 
 
 def render_html_report(report):
@@ -19,9 +19,25 @@ def render_html_report(report):
                 f"<td>{values['percent']:.1f}% "
                 f"<small>({values['passed']}/{values['total']})</small></td>"
             )
+        stability = metrics["question_stability"]
+        cells.append(
+            f"<td>{stability['percent']:.1f}% "
+            f"<small>({stability['passed']}/{stability['total']} questions)</small></td>"
+        )
         rows.append(f"<tr>{''.join(cells)}</tr>")
 
     raw_json = html.escape(json.dumps(report, indent=2))
+    stability_rows = []
+    for question_id, details in sorted(report["question_stability"].items()):
+        state = "meets threshold" if details["meets_minimum"] else "flaky"
+        stability_rows.append(
+            "<tr>"
+            f"<th scope=\"row\">{html.escape(question_id)}</th>"
+            f"<td>{html.escape(details['category'])}</td>"
+            f"<td>{details['passed_runs']}/{details['total_runs']}</td>"
+            f"<td>{state}</td>"
+            "</tr>"
+        )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -53,7 +69,10 @@ def render_html_report(report):
 <body>
   <main>
     <h1>Bot test pass-rate report</h1>
-    <p class="meta">Each question ran {report['runs_per_question']} time(s).
+    <p class="meta">Each question ran {report['runs_per_question']} time(s);
+      at least {report['minimum_passing_runs']} passing runs are required per
+      question. Category overall threshold:
+      {report['category_overall_threshold_percent']:.1f}%.
       Response-time limit: {report['latency_limit_seconds']:.3f} seconds.</p>
     <div class="table-wrap">
       <table>
@@ -61,11 +80,24 @@ def render_html_report(report):
           <th scope="col">Required facts</th>
           <th scope="col">Banned phrases</th>
           <th scope="col">Valid JSON</th>
+          <th scope="col">Expected source</th>
           <th scope="col">Latency</th>
-          <th scope="col">Overall</th></tr></thead>
+          <th scope="col">Overall (runs)</th>
+          <th scope="col">Question stability</th></tr></thead>
         <tbody>{''.join(rows)}</tbody>
       </table>
     </div>
+    <details>
+      <summary>Per-question stability</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Question</th><th scope="col">Category</th>
+            <th scope="col">Passing overall runs</th>
+            <th scope="col">Stability</th></tr></thead>
+          <tbody>{''.join(stability_rows)}</tbody>
+        </table>
+      </div>
+    </details>
     <details>
       <summary>View raw JSON report</summary>
       <pre><code>{raw_json}</code></pre>
@@ -85,13 +117,21 @@ def write_github_summary(report):
         "## Bot test pass rates",
         "",
         f"Each question ran {report['runs_per_question']} time(s); "
+        f"at least {report['minimum_passing_runs']} passing runs are required "
+        f"per question; category overall threshold: "
+        f"{report['category_overall_threshold_percent']:.1f}%; "
         f"response-time limit: {report['latency_limit_seconds']:.3f}s.",
         "",
-        "| Category | Required facts | Banned phrases | Valid JSON | Latency | Overall |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        "| Category | Required facts | Banned phrases | Valid JSON | Expected source | Latency | Overall runs | Question stability |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for category, metrics in sorted(report["categories"].items()):
         values = [f"{metrics[metric]['percent']:.1f}%" for metric in METRICS]
+        stability = metrics["question_stability"]
+        values.append(
+            f"{stability['percent']:.1f}% "
+            f"({stability['passed']}/{stability['total']})"
+        )
         lines.append(f"| {category} | {' | '.join(values)} |")
     lines.extend(["", "Full JSON and HTML reports are available as workflow artifacts.", ""])
 
@@ -106,11 +146,27 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         return
 
     report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+    required_fields = {
+        "minimum_passing_runs",
+        "category_overall_threshold_percent",
+        "question_stability",
+    }
+    if not required_fields <= report.keys():
+        return
+    if any(
+        not set(METRICS + ("question_stability",)) <= metrics.keys()
+        for metrics in report["categories"].values()
+    ):
+        return
+
     HTML_REPORT_PATH.write_text(render_html_report(report), encoding="utf-8")
     terminalreporter.write_sep("=", "Pass rate by category")
     terminalreporter.write_line(
         f"Each question was run {report['runs_per_question']} time(s) "
-        f"(latency limit: {report['latency_limit_seconds']:.3f}s)"
+        f"(minimum passing runs: {report['minimum_passing_runs']}; "
+        f"category overall threshold: "
+        f"{report['category_overall_threshold_percent']:.1f}%; "
+        f"latency limit: {report['latency_limit_seconds']:.3f}s)"
     )
 
     for category in sorted(report["categories"]):
@@ -121,6 +177,11 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
                 f"  {metric_name:8s}: {values['percent']:6.1f}% "
                 f"({values['passed']}/{values['total']})"
             )
+        stability = report["categories"][category]["question_stability"]
+        terminalreporter.write_line(
+            f"  {'stable questions':16s}: {stability['percent']:6.1f}% "
+            f"({stability['passed']}/{stability['total']})"
+        )
     terminalreporter.write_line(
         f"\nReports written to {REPORT_PATH.name} and {HTML_REPORT_PATH.name}."
     )

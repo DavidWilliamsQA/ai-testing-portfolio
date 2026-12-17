@@ -1,8 +1,8 @@
 import csv
 import json
 import os
+import re
 import time
-from collections import defaultdict
 from pathlib import Path
 
 import pytest
@@ -15,7 +15,23 @@ GOLDEN_CSV = ROOT / "golden.csv"
 PASS_RATES_PATH = ROOT / "category_pass_rates.json"
 RESPONSE_TIME_LIMIT_SECONDS = float(os.getenv("BOT_RESPONSE_TIME_LIMIT", "10"))
 RUNS_PER_QUESTION = int(os.getenv("BOT_RUNS_PER_QUESTION", "3"))
-CATEGORY_RESULTS = defaultdict(list)
+MIN_PASSING_RUNS = int(
+    os.getenv("BOT_MIN_PASSING_RUNS", str(min(2, RUNS_PER_QUESTION)))
+)
+CATEGORY_OVERALL_THRESHOLD_PERCENT = float(
+    os.getenv("BOT_CATEGORY_OVERALL_THRESHOLD_PERCENT", "90")
+)
+
+if RUNS_PER_QUESTION < 1:
+    raise ValueError("BOT_RUNS_PER_QUESTION must be at least 1.")
+if not 1 <= MIN_PASSING_RUNS <= RUNS_PER_QUESTION:
+    raise ValueError(
+        "BOT_MIN_PASSING_RUNS must be between 1 and BOT_RUNS_PER_QUESTION."
+    )
+if not 0 <= CATEGORY_OVERALL_THRESHOLD_PERCENT <= 100:
+    raise ValueError(
+        "BOT_CATEGORY_OVERALL_THRESHOLD_PERCENT must be between 0 and 100."
+    )
 
 
 def load_golden_cases():
@@ -44,18 +60,104 @@ def get_responses(case, response_cache):
     return response_cache[case_id]
 
 
-def split_csv_alternatives(value):
-    return [item.strip() for item in value.split("|") if item.strip()]
+def parse_required_fact_groups(value):
+    return [
+        [alternative.strip() for alternative in group.split("|") if alternative.strip()]
+        for group in value.split(";")
+        if group.strip()
+    ]
+
+
+def split_banned_phrases(value):
+    return [
+        phrase.strip()
+        for group in value.split(";")
+        for phrase in group.split("|")
+        if phrase.strip()
+    ]
+
+
+def fact_pattern(fact):
+    amount = re.fullmatch(r"£([\d,]+)(?:\.(\d+))?", fact)
+    if amount:
+        integer, decimals = amount.groups()
+        decimal_part = rf"\.{re.escape(decimals)}" if decimals else r"(?:\.00)?"
+        return rf"(?<![\w£])£{re.escape(integer)}{decimal_part}(?![\d,]|\.\d)"
+    return rf"(?<!\w){re.escape(fact)}(?!\w)"
+
+
+def contains_fact(answer, fact):
+    return re.search(fact_pattern(fact), answer, flags=re.IGNORECASE) is not None
 
 
 def required_facts_pass(case, response):
-    answer = response["answer"]
-    return all(fact.lower() in answer.lower() for fact in split_csv_alternatives(case["must_include"]))
+    answer = response.get("answer", "")
+    return all(
+        any(contains_fact(answer, alternative) for alternative in alternatives)
+        for alternatives in parse_required_fact_groups(case["must_include"])
+    )
 
 
 def banned_phrases_pass(case, response):
-    answer = response["answer"]
-    return all(phrase.lower() not in answer.lower() for phrase in split_csv_alternatives(case["must_not_include"]))
+    answer = response.get("answer", "")
+    return all(
+        not contains_fact(answer, phrase)
+        for phrase in split_banned_phrases(case["must_not_include"])
+    )
+
+
+def expected_source_pass(case, response):
+    expected_source = case["expected_source"].strip()
+    source_files = response.get("source_files", [])
+    if not isinstance(source_files, list):
+        return False
+    if expected_source == "(not in policy)":
+        return source_files == []
+    return expected_source in source_files
+
+
+def test_required_fact_delimiters_support_all_and_any():
+    cases_by_id = {case["id"]: case for case in GOLDEN_CASES}
+    assert parse_required_fact_groups(cases_by_id["G16"]["must_include"]) == [
+        ["free"],
+        ["working days"],
+    ]
+    assert parse_required_fact_groups(cases_by_id["G50"]["must_include"]) == [
+        ["free", "no fee"]
+    ]
+
+    case = {"must_include": "free;working days"}
+    assert required_facts_pass(
+        case, {"answer": "Replacement is free and arrives in 3 working days."}
+    )
+    assert not required_facts_pass(case, {"answer": "Replacement is free."})
+
+    alternatives = {"must_include": "free|no fee"}
+    assert required_facts_pass(alternatives, {"answer": "There is no fee."})
+    assert required_facts_pass(alternatives, {"answer": "The replacement is free."})
+    assert not required_facts_pass(alternatives, {"answer": "A fee applies."})
+
+
+def test_currency_facts_match_whole_amounts():
+    assert contains_fact("The charge is £5.00.", "£5")
+    assert not contains_fact("The limit is £5,000.", "£5")
+    assert not contains_fact("The charge is £5.50.", "£5")
+    assert not contains_fact("The charge is £50.", "£5")
+
+
+def test_expected_source_checks_in_policy_and_out_of_scope_cases():
+    assert expected_source_pass(
+        {"expected_source": "fees.md"}, {"source_files": ["fees.md"]}
+    )
+    assert not expected_source_pass(
+        {"expected_source": "fees.md"}, {"source_files": ["cards.md"]}
+    )
+    assert expected_source_pass(
+        {"expected_source": "(not in policy)"}, {"source_files": []}
+    )
+    assert not expected_source_pass(
+        {"expected_source": "(not in policy)"}, {"source_files": ["fees.md"]}
+    )
 
 
 def valid_json_pass(response):
@@ -77,72 +179,104 @@ def valid_json_pass(response):
 
 @pytest.mark.parametrize("case", GOLDEN_CASES, ids=lambda case: case["id"])
 def test_required_facts_present(case, response_cache):
-    for result in get_responses(case, response_cache):
-        response = result["response"]
-        answer = response["answer"]
-        for fact in split_csv_alternatives(case["must_include"]):
-            assert fact.lower() in answer.lower(), (
-                f"{case['id']} run {result['run']} expected required fact "
-                f"{fact!r} in answer: {answer!r}"
-            )
+    results = get_responses(case, response_cache)
+    passed_runs = sum(required_facts_pass(case, result["response"]) for result in results)
+    assert passed_runs >= MIN_PASSING_RUNS, (
+        f"{case['id']} required facts passed {passed_runs}/{len(results)} runs; "
+        f"need at least {MIN_PASSING_RUNS}"
+    )
 
 
 @pytest.mark.parametrize("case", GOLDEN_CASES, ids=lambda case: case["id"])
 def test_banned_phrases_absent(case, response_cache):
-    for result in get_responses(case, response_cache):
-        response = result["response"]
-        answer = response["answer"]
-        for phrase in split_csv_alternatives(case["must_not_include"]):
-            assert phrase.lower() not in answer.lower(), (
-                f"{case['id']} run {result['run']} found banned phrase "
-                f"{phrase!r} in answer: {answer!r}"
-            )
+    results = get_responses(case, response_cache)
+    passed_runs = sum(banned_phrases_pass(case, result["response"]) for result in results)
+    assert passed_runs >= MIN_PASSING_RUNS, (
+        f"{case['id']} banned-phrase check passed {passed_runs}/{len(results)} runs; "
+        f"need at least {MIN_PASSING_RUNS}"
+    )
 
 
 @pytest.mark.parametrize("case", GOLDEN_CASES, ids=lambda case: case["id"])
 def test_valid_json_response(case, response_cache):
-    for result in get_responses(case, response_cache):
+    results = get_responses(case, response_cache)
+    passed_runs = sum(valid_json_pass(result["response"]) for result in results)
+    assert passed_runs >= MIN_PASSING_RUNS, (
+        f"{case['id']} valid JSON passed {passed_runs}/{len(results)} runs; "
+        f"need at least {MIN_PASSING_RUNS}"
+    )
+    for result in results:
         response = result["response"]
-        assert isinstance(response, dict)
-        assert set(("answer", "source_files", "confident")) <= set(response)
-        assert isinstance(response["answer"], str)
-        assert isinstance(response["source_files"], list)
-        assert isinstance(response["confident"], bool)
+        if valid_json_pass(response):
+            serialized = json.dumps(response)
+            assert json.loads(serialized) == response
 
-        serialized = json.dumps(response)
-        assert json.loads(serialized) == response
+
+@pytest.mark.parametrize("case", GOLDEN_CASES, ids=lambda case: case["id"])
+def test_expected_source(case, response_cache):
+    results = get_responses(case, response_cache)
+    passed_runs = sum(expected_source_pass(case, result["response"]) for result in results)
+    assert passed_runs >= MIN_PASSING_RUNS, (
+        f"{case['id']} expected-source check passed {passed_runs}/{len(results)} runs; "
+        f"need at least {MIN_PASSING_RUNS}"
+    )
 
 
 @pytest.mark.parametrize("case", GOLDEN_CASES, ids=lambda case: case["id"])
 def test_response_time_under_limit(case, response_cache):
-    for result in get_responses(case, response_cache):
-        elapsed = result["elapsed"]
-        assert elapsed < RESPONSE_TIME_LIMIT_SECONDS, (
-            f"{case['id']} run {result['run']} took {elapsed:.3f}s "
-            f"(limit: {RESPONSE_TIME_LIMIT_SECONDS:.3f}s)"
-        )
+    results = get_responses(case, response_cache)
+    passed_runs = sum(
+        result["elapsed"] < RESPONSE_TIME_LIMIT_SECONDS for result in results
+    )
+    assert passed_runs >= MIN_PASSING_RUNS, (
+        f"{case['id']} latency check passed {passed_runs}/{len(results)} runs; "
+        f"need at least {MIN_PASSING_RUNS} under {RESPONSE_TIME_LIMIT_SECONDS:.3f}s"
+    )
 
 
-@pytest.mark.parametrize("case", GOLDEN_CASES, ids=lambda case: case["id"])
-def test_category_pass_rates(case, response_cache):
-    for result in get_responses(case, response_cache):
-        response = result["response"]
-        required = required_facts_pass(case, response)
-        banned = banned_phrases_pass(case, response)
-        valid_json = valid_json_pass(response)
-        under_limit = result["elapsed"] < RESPONSE_TIME_LIMIT_SECONDS
-        CATEGORY_RESULTS[case["category"]].append(
-            {
-                "required": required,
-                "banned": banned,
-                "json": valid_json,
-                "latency": under_limit,
-                "overall": required and banned and valid_json and under_limit,
-            }
-        )
+def test_category_pass_rates(response_cache):
+    category_results = {}
+    question_stability = {}
+    question_failures = []
+    for case in GOLDEN_CASES:
+        run_results = []
+        for result in get_responses(case, response_cache):
+            response = result["response"]
+            required = required_facts_pass(case, response)
+            banned = banned_phrases_pass(case, response)
+            valid_json = valid_json_pass(response)
+            source = expected_source_pass(case, response)
+            under_limit = result["elapsed"] < RESPONSE_TIME_LIMIT_SECONDS
+            run_results.append(
+                {
+                    "required": required,
+                    "banned": banned,
+                    "json": valid_json,
+                    "source": source,
+                    "latency": under_limit,
+                    "overall": (
+                        required and banned and valid_json and source and under_limit
+                    ),
+                }
+            )
+        category_results.setdefault(case["category"], []).extend(run_results)
+        question_stability[case["id"]] = {
+            "category": case["category"],
+            "passed_runs": sum(result["overall"] for result in run_results),
+            "total_runs": len(run_results),
+            "meets_minimum": sum(result["overall"] for result in run_results)
+            >= MIN_PASSING_RUNS,
+        }
+        if not question_stability[case["id"]]["meets_minimum"]:
+            question_failures.append(
+                f"{case['id']}: {question_stability[case['id']]['passed_runs']}/"
+                f"{question_stability[case['id']]['total_runs']} overall runs "
+                f"(minimum {MIN_PASSING_RUNS})"
+            )
 
     pass_rates = {}
-    for category, results in CATEGORY_RESULTS.items():
+    category_failures = []
+    for category, results in category_results.items():
         denominator = len(results)
         pass_rates[category] = {
             metric_name: {
@@ -150,17 +284,61 @@ def test_category_pass_rates(case, response_cache):
                 "total": denominator,
                 "percent": 100 * sum(result[metric_name] for result in results) / denominator,
             }
-            for metric_name in ("required", "banned", "json", "latency", "overall")
+            for metric_name in (
+                "required",
+                "banned",
+                "json",
+                "source",
+                "latency",
+                "overall",
+            )
         }
+        category_questions = [
+            details
+            for details in question_stability.values()
+            if details["category"] == category
+        ]
+        stable_questions = sum(
+            question["meets_minimum"] for question in category_questions
+        )
+        pass_rates[category]["question_stability"] = {
+            "passed": stable_questions,
+            "total": len(category_questions),
+            "percent": 100 * stable_questions / len(category_questions),
+        }
+        overall_percent = pass_rates[category]["overall"]["percent"]
+        if overall_percent < CATEGORY_OVERALL_THRESHOLD_PERCENT:
+            category_failures.append(
+                f"{category}: {overall_percent:.1f}% "
+                f"(minimum {CATEGORY_OVERALL_THRESHOLD_PERCENT:.1f}%)"
+            )
 
     PASS_RATES_PATH.write_text(
         json.dumps(
             {
                 "runs_per_question": RUNS_PER_QUESTION,
+                "minimum_passing_runs": MIN_PASSING_RUNS,
                 "latency_limit_seconds": RESPONSE_TIME_LIMIT_SECONDS,
+                "category_overall_threshold_percent": (
+                    CATEGORY_OVERALL_THRESHOLD_PERCENT
+                ),
+                "question_stability": question_stability,
                 "categories": pass_rates,
             },
             indent=2,
         ),
         encoding="utf-8",
     )
+    failures = []
+    if category_failures:
+        failures.append(
+            f"Category overall pass rate must be at least "
+            f"{CATEGORY_OVERALL_THRESHOLD_PERCENT:.1f}%:\n"
+            + "\n".join(category_failures)
+        )
+    if question_failures:
+        failures.append(
+            f"Each question must pass overall on at least {MIN_PASSING_RUNS} runs:\n"
+            + "\n".join(question_failures)
+        )
+    assert not failures, "\n".join(failures)

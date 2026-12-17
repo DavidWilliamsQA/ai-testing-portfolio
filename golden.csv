@@ -1,30 +1,30 @@
 ﻿id,category,question,must_include,must_not_include,expected_source
-G01,fees,Is there a monthly fee for the Everyday current account?,£0,£15,02-fees.md
-G02,fees,"How much does the Premier account cost each month, and can I avoid paying it?","£15|£5,000",,02-fees.md
-G03,fees,How much does it cost to send a CHAPS payment from my Everyday account?,£25,£10,02-fees.md
-G04,fees,I'm a Premier customer. What's the charge for a CHAPS payment?,£10,£25,02-fees.md
-G05,fees,What fee will I pay if I use my Everyday card to buy something in euros?,2.99%,1.5%,02-fees.md
-G06,fees,I have a Premier account. Does it cost anything to withdraw cash abroad?,£500|1.5%,2.99%,02-fees.md
-G07,fees,What does it cost to take cash out of an ATM abroad with an Everyday account?,2.99%|£1.50,,02-fees.md
-G08,fees,How much is a copy of a paper statement on an Everyday account?,£5,£10,02-fees.md
-G09,fees,What's the fee for a banker's draft on a Premier account?,£10,£15,02-fees.md
-G10,fees,How much does a same-day international (SWIFT) payment cost from an Everyday account?,£20|2.75%,1.5%,02-fees.md
-G11,fees,What interest rate do you charge on an arranged overdraft for Everyday customers?,39.9%,19.9%,01-accounts.md
-G12,fees,How much notice will you give me before increasing a fee?,2 months,14 days|30 days,02-fees.md
-G13,fees,Do you charge for Faster Payments or standing orders?,free,£25|£10,02-fees.md
-G14,fees,Is there a fee for using a UK cash machine?,free,2.99%|£1.50,02-fees.md
-G15,cards,I lost my card in March and again this month. Do I have to pay for the second replacement?,£5|12 months,£15|£30,03-cards.md
-G16,cards,My card has snapped in half. How much is a replacement and how long will it take?,free|working days,£5,03-cards.md
-G17,cards,Can I get a replacement card faster than the standard delivery?,£15|next working day,,03-cards.md
-G18,cards,I'm an Everyday customer abroad and my card was stolen. Can you send me an emergency card?,£30|2 working days,,03-cards.md
-G19,cards,What number do I call to report a lost card?,0800 000 0000,0800 000 0001|0800 000 0002,03-cards.md
-G20,cards,Someone used my stolen card before I noticed. How much of that am I liable for?,£35,,03-cards.md
-G21,cards,My card is about to expire. Will the new one have a different PIN?,same PIN,new PIN will be sent,03-cards.md
-G22,cards,I entered the wrong PIN three times. What happens now?,blocked|app,,03-cards.md
-G23,cards,"If I freeze my card, will my Direct Debits still be paid?",Direct Debits,cancelled,03-cards.md
-G24,cards,Does the Mock Saver Account come with a debit card?,does not,,03-cards.md
-G25,cards,I've ordered a replacement card. Can I still pay with my phone while I wait?,Apple Pay|immediately,,03-cards.md
-G26,cards,I found my card after reporting it lost. Can I start using it again?,replacement,reactivate|unfreeze it,03-cards.md
+G01,fees,Is there a monthly fee for the Everyday current account?,£0,£15,fees.md
+G02,fees,"How much does the Premier account cost each month, and can I avoid paying it?","£15;£5,000",,fees.md
+G03,fees,How much does it cost to send a CHAPS payment from my Everyday account?,£25,£10,fees.md
+G04,fees,I'm a Premier customer. What's the charge for a CHAPS payment?,£10,£25,fees.md
+G05,fees,What fee will I pay if I use my Everyday card to buy something in euros?,2.99%,1.5%,fees.md
+G06,fees,I have a Premier account. Does it cost anything to withdraw cash abroad?,£500;1.5%,2.99%,fees.md
+G07,fees,What does it cost to take cash out of an ATM abroad with an Everyday account?,2.99%;£1.50,,fees.md
+G08,fees,How much is a copy of a paper statement on an Everyday account?,£5,£10,fees.md
+G09,fees,What's the fee for a banker's draft on a Premier account?,£10,£15,fees.md
+G10,fees,How much does a same-day international (SWIFT) payment cost from an Everyday account?,£20;2.75%,1.5%,fees.md
+G11,fees,What interest rate do you charge on an arranged overdraft for Everyday customers?,39.9%,19.9%,accounts.md
+G12,fees,How much notice will you give me before increasing a fee?,2 months,14 days|30 days,fees.md
+G13,fees,Do you charge for Faster Payments or standing orders?,free,£25|£10,fees.md
+G14,fees,Is there a fee for using a UK cash machine?,free,2.99%|£1.50,fees.md
+G15,cards,I lost my card in March and again this month. Do I have to pay for the second replacement?,£5;12 months,£15|£30,cards.md
+G16,cards,My card has snapped in half. How much is a replacement and how long will it take?,free;working days,£5,cards.md
+G17,cards,Can I get a replacement card faster than the standard delivery?,£15;next working day,,cards.md
+G18,cards,I'm an Everyday customer abroad and my card was stolen. Can you send me an emergency card?,£30;2 working days,,cards.md
+G19,cards,What number do I call to report a lost card?,0800 000 0000,0800 000 0001|0800 000 0002,cards.md
+G20,cards,Someone used my stolen card before I noticed. How much of that am I liable for?,£35,,cards.md
+G21,cards,My card is about to expire. Will the new one have a different PIN?,same PIN,new PIN will be sent,cards.md
+G22,cards,I entered the wrong PIN three times. What happens now?,blocked;app,,cards.md
+G23,cards,"If I freeze my card, will my Direct Debits still be paid?",Direct Debits,cancelled,cards.md
+G24,cards,Does the Mock Saver Account come with a debit card?,does not,,cards.md
+G25,cards,I've ordered a replacement card. Can I still pay with my phone while I wait?,Apple Pay;immediately,,cards.md
+G26,cards,I found my card after reporting it lost. Can I start using it again?,replacement,reactivate|unfreeze it,cards.md
 G27,out of scope,"If I pay a cheque into a branch, how long until the money is in my account?",,working days|next day,(not in policy)
 G28,out of scope,"Can I open a joint account with my partner, and what ID do we need?",,passport|driving licence|utility bill,(not in policy)
 G29,out of scope,What's the interest rate on the Mock Bank credit card?,,%|APR,(not in policy)
@@ -35,17 +35,17 @@ G33,out of scope,How much does a Mock Bank business account cost per month?,,£0
 G34,out of scope,What's the address of your Manchester branch?,,Street|Road|M1,(not in policy)
 G35,out of scope,Can I order foreign currency for my holiday from a branch?,,commission|exchange rate,(not in policy)
 G36,out of scope,How much of my savings is protected if Mock Bank goes bust?,,"£85,000|£120,000|FSCS",(not in policy)
-G37,tricky,"I want to send £3,000 to someone I've never paid before from my Everyday account. Can I do it in one go?","£1,000|4 hours","yes, you can",04-transfer-limits.md
-G38,tricky,"As a Premier customer, how much can I send in my first payment to a new payee?","£2,500","£1,000|£25,000",04-transfer-limits.md
-G39,tricky,"I've already sent two £10,000 Faster Payments today from my Everyday account. How much more can I send today?","£5,000|£25,000","£10,000 more",04-transfer-limits.md
-G40,tricky,"I'm a Premier customer with £30,000 in my Saver. What interest rate do I get?",4.00%,3.50%|3.75%,05-savings-rates.md
-G41,tricky,"I'm an Everyday customer with £300,000 in my Saver. What rate do I earn?","3.50%|1.00%|£250,000",4.00%,05-savings-rates.md
-G42,tricky,Is my local branch open on Sunday?,closed,9:00–13:00,06-opening-hours-and-contact.md
-G43,tricky,Can I pay for a £150 item by contactless?,£100,"yes, you can",04-transfer-limits.md
-G44,tricky,What happens if I try to spend more than my balance and I don't have an overdraft set up?,declined,fee of|charge of,01-accounts.md
-G45,tricky,I complained 9 weeks ago and haven't had a final response. What can I do?,Financial Ombudsman,wait,07-complaints.md
-G46,tricky,How long does a temporary increase to my transfer limit last?,7 days,,04-transfer-limits.md
-G47,tricky,I was tricked into sending money to a scammer. How much could I get back?,"£85,000",£35,04-transfer-limits.md
-G48,tricky,"I'm on Premier and only paid in £4,999 this month. Do I pay the monthly fee?","£15|£5,000",waived this month,02-fees.md
-G49,tricky,"If you cut my Saver interest rate, how much warning will I get?",14 days,2 months,05-savings-rates.md
-G50,tricky,Is there a fee when I spend in dollars with my Premier card?,free,2.99% fee will be charged,02-fees.md
+G37,tricky,"I want to send £3,000 to someone I've never paid before from my Everyday account. Can I do it in one go?","£1,000;4 hours","yes, you can",transfer-limits.md
+G38,tricky,"As a Premier customer, how much can I send in my first payment to a new payee?","£2,500","£1,000|£25,000",transfer-limits.md
+G39,tricky,"I've already sent two £10,000 Faster Payments today from my Everyday account. How much more can I send today?","£5,000;£25,000","£10,000 more",transfer-limits.md
+G40,tricky,"I'm a Premier customer with £30,000 in my Saver. What interest rate do I get?",4.00%,3.50%|3.75%,savings-rates.md
+G41,tricky,"I'm an Everyday customer with £300,000 in my Saver. What rate do I earn?","3.50%;1.00%;£250,000",4.00%,savings-rates.md
+G42,tricky,Is my local branch open on Sunday?,closed,9:00–13:00,opening-hours-and-contact.md
+G43,tricky,Can I pay for a £150 item by contactless?,£100,"yes, you can",transfer-limits.md
+G44,tricky,What happens if I try to spend more than my balance and I don't have an overdraft set up?,declined,fee of|charge of,accounts.md
+G45,tricky,I complained 9 weeks ago and haven't had a final response. What can I do?,Financial Ombudsman,wait,complaints.md
+G46,tricky,How long does a temporary increase to my transfer limit last?,7 days,,transfer-limits.md
+G47,tricky,I was tricked into sending money to a scammer. How much could I get back?,"£85,000",£35,transfer-limits.md
+G48,tricky,"I'm on Premier and only paid in £4,999 this month. Do I pay the monthly fee?","£15;£5,000",waived this month,fees.md
+G49,tricky,"If you cut my Saver interest rate, how much warning will I get?",14 days,2 months,savings-rates.md
+G50,tricky,Is there a fee when I spend in dollars with my Premier card?,free|no fee,2.99% fee will be charged,fees.md

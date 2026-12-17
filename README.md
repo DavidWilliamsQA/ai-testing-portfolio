@@ -102,17 +102,30 @@ Run the 50-case pytest suite with:
 pytest test_bot.py
 ```
 
-Set `BOT_RESPONSE_TIME_LIMIT` to change the per-answer latency limit (default: 10 seconds), and `BOT_RUNS_PER_QUESTION` to change repeated runs (default: 3):
+Set `BOT_RESPONSE_TIME_LIMIT` to change the per-answer latency limit (default: 10 seconds), and `BOT_RUNS_PER_QUESTION` to change repeated runs (default: 3). By default at least 2 runs per question must pass each check (`BOT_MIN_PASSING_RUNS`), and the combined overall pass rate must be at least 90% in every category (`BOT_CATEGORY_OVERALL_THRESHOLD_PERCENT`):
 
 ```bash
-BOT_RUNS_PER_QUESTION=3 BOT_RESPONSE_TIME_LIMIT=15 pytest test_bot.py
+BOT_RUNS_PER_QUESTION=3 BOT_MIN_PASSING_RUNS=2 \
+BOT_CATEGORY_OVERALL_THRESHOLD_PERCENT=90 BOT_RESPONSE_TIME_LIMIT=15 \
+pytest test_bot.py
 ```
 
-The terminal summary reports pass rates by CSV category for required facts, banned phrases, JSON structure, latency and overall runs.
+In `golden.csv`, separate required-fact groups with `;` to require all of them,
+and use `|` inside a group for acceptable alternatives. For example,
+`£15;£5,000` requires both facts, while `free|no fee` accepts either wording.
+Banned phrases separated by `|` or `;` are each checked independently and must
+all be absent. Monetary checks compare whole amounts, so `£5` does not match
+`£5,000`.
+
+The terminal summary reports category pass rates for required facts, banned
+phrases, JSON structure, expected source, latency, and overall runs, plus the
+number of questions meeting the minimum-passing-runs threshold. One failed
+answer can be tolerated when the question still meets `BOT_MIN_PASSING_RUNS`;
+individual run pass rates are retained to make flakiness visible.
 
 The test run also writes `category_pass_rates.json` and a readable
-`category_pass_rates.html` report. The HTML report contains the category table
-and expandable raw JSON.
+`category_pass_rates.html` report. The HTML report contains category metrics,
+per-question stability, and expandable raw JSON.
 
 ## Run tests in GitHub Actions
 
