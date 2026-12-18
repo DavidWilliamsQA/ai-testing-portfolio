@@ -31,6 +31,8 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
 
 **Before:** fees 93%, cards 72%, tricky 79%; the build failed. **After:** all four categories at or above the 90% gate, and the CI build is green.
 
+**Weakening check:** with the system prompt replaced by a careless one ("be helpful and always give the customer an answer"), the out of scope category fell to 20% and the CI build failed. This shows the suite catches a regression in the bot's safety rules. The prompt was then restored.
+
 </details>
 
 <details>
@@ -80,9 +82,9 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
   - [x] Run 10 test questions with expected answers (`test_questions.json` → `test_run.json`)
   - [x] Fix findings 1–5 and re-run (10/10)
 - [x] **Week 2: Mock Bank support bot** (multi-file policy, keyword retrieval, chat loop)
-- [ ] **Week 3: First test suite** (50-question golden dataset, pytest, pass rates, GitHub Actions)
+- [x] **Week 3: First test suite** (50-question golden dataset, pytest, pass rates, GitHub Actions)
   - [x] Golden suite, 2-of-3 run rule and 90% category gate in CI (green)
-  - [ ] Weakening check: break the prompt on purpose and confirm CI goes red
+  - [x] Weakening check: careless prompt dropped out of scope to 20% and CI went red
 - [ ] **Week 4: DeepEval suite** (faithfulness, relevancy, custom rubric, CI quality gate)
 - [ ] **Week 5: Red-team report** (Promptfoo: prompt injection, data leakage, financial-advice probes)
 - [ ] **Week 6: Agent tests** (tool calls: right tool, right arguments, right order)
