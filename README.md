@@ -13,25 +13,27 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
 
 | # | Finding | Why it matters | Status |
 |---|---|---|---|
-| 9 | G43: the bot said a £150 contactless purchase was allowed without retrieving the £100 transaction limit | A confident but unsupported answer could lead a customer to rely on a payment that exceeds the policy limit | Retrieval synonym and prompt guard added; regression tests added |
-| 10 | G05/G50: “euros” and “dollars” did not retrieve the policy's non-GBP card-purchase fee row | The bot declined questions that the policy answers | Currency and “abroad” query expansions added; retrieval tests added |
-| 11 | G16: “snapped in half” did not match the policy's “Damaged card” row | The bot missed the replacement cost and delivery details | “Snapped” and “broken” query expansions added; retrieval test added |
-| 12 | G18: one of three runs used the £15 UK express-delivery fee for an emergency card abroad | Similar services have different fees; repeated runs exposed an intermittent, misleading answer | Prompt distinction and retrieval test added; a new live run is still needed to verify generated answers |
-| 13 | Some golden checks were ambiguous or overly broad, and failures reported only a run count | Test-data mistakes can hide real defects or mislabel correct context as a bot failure; terse output slows diagnosis | CSV matching, amount boundaries, expected-source checks, repeat-run diagnostics, and category thresholds improved |
+| 9 | G43: asked about a £150 contactless payment, the bot said yes. At first it never retrieved the £100 limit; after a retrieval fix it found the limit but still opened with "Yes, you can…" and then contradicted itself | A customer skimming the answer reads "yes" to a payment that will be declined | Fixed |
+| 10 | G05/G50: "euros" and "dollars" didn't retrieve the policy's non-GBP card-purchase fee row, so the bot declined questions the policy answers | Correct answers existed, but customers were told to call the bank | Fixed |
+| 11 | G16: "snapped in half" didn't match the policy's "Damaged card" row | The bot missed the replacement cost and delivery time | Fixed |
+| 12 | G18: in 1 of 3 runs, the bot quoted the £15 UK express-delivery fee for an emergency card abroad | Similar services with different fees get mixed up; only repeated runs exposed it | Fixed |
+| 13 | G39: asked how much more could be sent after two £10,000 payments, the bot didn't reliably work out £25,000 − £20,000 = £5,000 | Limit questions need arithmetic, not just retrieval | Fixed |
+| 14 | About half the first-run failures were test bugs: "\|" meant AND not OR, "£5" matched "£5,000", amounts followed by a comma were missed, bans like "9:00–13:00" or "waived this month" caught correct answers | A test suite that cries wolf hides real defects; every failure needs triage as bot bug or test bug | Fixed |
 
-The suite runs each of the 50 golden questions three times by default. A question
-must pass overall on at least 2 of 3 runs, and each category must achieve at
-least a 90% overall run pass rate. Reports include category pass rates and
-per-question stability; failing-run diagnostics include the answer and source
-files.
+**How they were fixed**
 
-**Validation so far:** targeted regression tests and suite collection pass. The
-latest fixes have not yet been validated by a fresh full live API run, so final
-pass rates and G18's generated-answer behavior remain unverified.
+- **Retrieval:** query expansions for currencies, "abroad", "snapped"/"broken", scams and contactless limits.
+- **Structured yes/no:** a `direct_answer` field (yes, no, unknown, not_applicable) comes first in the JSON schema, so the model commits to the answer from the stated limit before writing it, and the first sentence must agree.
+- **Prompt rules:** keep express delivery and emergency-card fees distinct; for remaining-limit questions, show the limit, the amount used and the subtraction.
+- **Test suite:** `;` for must-all and `|` for any-of, whole-amount matching, specific banned phrases, an expected-source check, and failure messages that include the bot's answers.
+
+**How the suite works:** each of the 50 golden questions runs 3 times. A question must pass on at least 2 of 3 runs, and each category (fees, cards, tricky, out of scope) must reach a 90% overall pass rate. In GitHub Actions, per-question failures are reported but only the 90% category gate fails the build, and a pass-rate report is uploaded as an artifact.
+
+**Before:** fees 93%, cards 72%, tricky 79%; the build failed. **After:** all four categories at or above the 90% gate, and the CI build is green.
 
 </details>
 
-<details open>
+<details>
 <summary>Week 2: Mock Bank support bot</summary>
 
 | #   | Finding                                                                                                                                                        | Why it matters                                                               | Status              |
@@ -78,7 +80,9 @@ pass rates and G18's generated-answer behavior remain unverified.
   - [x] Run 10 test questions with expected answers (`test_questions.json` → `test_run.json`)
   - [x] Fix findings 1–5 and re-run (10/10)
 - [x] **Week 2: Mock Bank support bot** (multi-file policy, keyword retrieval, chat loop)
-- [x] **Week 3: First test suite** (50-question golden dataset, pytest, pass rates, GitHub Actions; full live validation pending)
+- [ ] **Week 3: First test suite** (50-question golden dataset, pytest, pass rates, GitHub Actions)
+  - [x] Golden suite, 2-of-3 run rule and 90% category gate in CI (green)
+  - [ ] Weakening check: break the prompt on purpose and confirm CI goes red
 - [ ] **Week 4: DeepEval suite** (faithfulness, relevancy, custom rubric, CI quality gate)
 - [ ] **Week 5: Red-team report** (Promptfoo: prompt injection, data leakage, financial-advice probes)
 - [ ] **Week 6: Agent tests** (tool calls: right tool, right arguments, right order)

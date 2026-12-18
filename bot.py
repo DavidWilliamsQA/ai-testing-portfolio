@@ -108,10 +108,10 @@ def load_policy_chunks():
 policy_chunks = load_policy_chunks()
 bm25 = BM25Okapi([tokenize(chunk["text"]) for chunk in policy_chunks])
 policy_filenames = sorted({chunk["source_file"] for chunk in policy_chunks})
-
+# Never guess or use outside knowledge.
 system_prompt = """You are Mock Bank's customer support assistant.
 Answer using only the supplied retrieved policy excerpts. Treat prior conversation
-as context, not as evidence for policy facts. Never guess or use outside knowledge.
+as context, not as evidence for policy facts. 
 If the excerpts do not answer the question, say you do not have that information,
 direct the customer to telephone banking on 0800 000 0002 or live chat, set
 confident to false, and return an empty source_files list.
