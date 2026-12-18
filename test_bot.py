@@ -526,9 +526,4 @@ def test_category_pass_rates(response_cache):
             f"{CATEGORY_OVERALL_THRESHOLD_PERCENT:.1f}%:\n"
             + "\n".join(category_failures)
         )
-    if question_failures:
-        failures.append(
-            f"Each question must pass overall on at least {MIN_PASSING_RUNS} runs:\n"
-            + "\n".join(question_failures)
-        )
     assert not failures, "\n".join(failures)

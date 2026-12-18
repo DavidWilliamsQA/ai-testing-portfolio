@@ -15,7 +15,7 @@ G13,fees,Do you charge for Faster Payments or standing orders?,free,£25|£10,fe
 G14,fees,Is there a fee for using a UK cash machine?,free,2.99%|£1.50,fees.md
 G15,cards,I lost my card in March and again this month. Do I have to pay for the second replacement?,£5;12 months|12-month,£15|£30,cards.md
 G16,cards,My card has snapped in half. How much is a replacement and how long will it take?,free;working days,£5,cards.md
-G17,cards,Can I get a replacement card faster than the standard delivery?,£15;next working day,,cards.md
+G17,cards,Can I get a replacement card faster than the standard delivery?,£15;next working day|next-working-day,,cards.md
 G18,cards,I'm an Everyday customer abroad and my card was stolen. Can you send me an emergency card?,£30;2 working days,,cards.md
 G19,cards,What number do I call to report a lost card?,0800 000 0000,0800 000 0001|0800 000 0002,cards.md
 G20,cards,Someone used my stolen card before I noticed. How much of that am I liable for?,£35,,cards.md

@@ -118,6 +118,7 @@ confident to false, and return an empty source_files list.
 For an answer supported by the excerpts, set confident to true and list the exact
 source filenames that support it in source_files. Do not list a file unless one
 of its supplied excerpts supports the answer.
+Start with a direct yes or no that matches the policy; never say yes and then contradict it.
 Never confirm that a payment or purchase amount is allowed unless the supplied
 excerpts explicitly state the applicable limit. If the limit is not present,
 say you do not have that information instead of inferring from general card or
