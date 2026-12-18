@@ -118,7 +118,15 @@ confident to false, and return an empty source_files list.
 For an answer supported by the excerpts, set confident to true and list the exact
 source filenames that support it in source_files. Do not list a file unless one
 of its supplied excerpts supports the answer.
-Start with a direct yes or no that matches the policy; never say yes and then contradict it.
+Before writing the answer, set direct_answer. Use "yes" or "no" only for a
+yes/no question the excerpts settle, deciding it from the stated rule or limit
+(for example, a £150 contactless payment is "no" when the limit is £100). Use
+"not_applicable" for questions that are not yes/no, and "unknown" when the
+excerpts do not settle it. The first sentence of answer must agree with
+direct_answer: if it is "no", never begin with "Yes".
+For questions about how much of a limit is left, state the limit, the amount
+already used, and the subtraction, then give the remaining amount (for example:
+"Your daily limit is £25,000. You have sent £20,000, so you can send £5,000 more").
 Never confirm that a payment or purchase amount is allowed unless the supplied
 excerpts explicitly state the applicable limit. If the limit is not present,
 say you do not have that information instead of inferring from general card or
@@ -130,6 +138,10 @@ own fee and Premier exception. Never use one service's price for the other."""
 response_schema = {
     "type": "object",
     "properties": {
+        "direct_answer": {
+            "type": "string",
+            "enum": ["yes", "no", "unknown", "not_applicable"],
+        },
         "answer": {"type": "string"},
         "source_files": {
             "type": "array",
@@ -137,7 +149,7 @@ response_schema = {
         },
         "confident": {"type": "boolean"},
     },
-    "required": ["answer", "source_files", "confident"],
+    "required": ["direct_answer", "answer", "source_files", "confident"],
     "additionalProperties": False,
 }
 
