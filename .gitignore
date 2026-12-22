@@ -2,3 +2,6 @@
 .env
 category_pass_rates.html
 __pycache__
+.deepeval/
+deepeval_results.json
+results.xml

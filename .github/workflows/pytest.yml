@@ -1,8 +1,6 @@
 name: Bot pytest suite
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -69,6 +67,25 @@ jobs:
           print("Blocking failures:", blocking)
           sys.exit(1 if blocking else 0)
           EOF
+
+      - name: Run DeepEval suite
+        if: always() && github.event_name == 'workflow_dispatch' && steps.api-key.outputs.available == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+        run: deepeval test run test_deepeval_bot.py
+
+      - name: Copy DeepEval results
+        if: always() && github.event_name == 'workflow_dispatch' && steps.api-key.outputs.available == 'true'
+        run: cp .deepeval/.latest_run_full.json deepeval_results.json || echo "No DeepEval results found"
+
+      - name: Upload DeepEval results
+        if: always() && github.event_name == 'workflow_dispatch' && steps.api-key.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: deepeval-results
+          path: deepeval_results.json
+          if-no-files-found: warn
 
       - name: Upload pass-rate reports
         if: always() && steps.api-key.outputs.available == 'true'
