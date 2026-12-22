@@ -193,6 +193,8 @@ def chat(question, history):
             {"role": "assistant", "content": response_text},
         ]
     )
+    result["retrieved_context"] = [chunk["text"] for chunk in retrieved_chunks]
+    result["retrieved_sources"] = [chunk["source_file"] for chunk in retrieved_chunks]
     return result
 
 
