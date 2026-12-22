@@ -9,6 +9,29 @@ Built with Python, the Claude API and (from week 3) pytest. This repo is a work 
 Newest week first. Each week lists what testing found, how it was fixed, and the before/after results.
 
 <details open>
+<summary>Week 4: DeepEval suite (AI-graded checks)</summary>
+
+| # | Finding | Why it matters | Status |
+|---|---|---|---|
+| 15 | G15 (the planted £5/£10 card-replacement conflict): Faithfulness and Answer Relevancy both scored the bot's "£5.00" answer 1.0. Only a custom G-Eval conflict check caught it (0.1) | Standard RAG metrics passed a confident answer built on contradictory sources | Fixed |
+| 16 | A prompt rule to flag conflicting figures was ignored; the bot still stated £5.00 as fact | Same lesson as the week 3 contactless bug: a rule at the end of a long prompt is easy for a small model to skip | Fixed |
+| 17 | Answer Relevancy scored correct refusals ("I don't have that information, call us") 1.0, and would score an invented answer the same | The metric measures whether an answer stays on topic, not whether it is correct or appropriate | Noted (out-of-scope handling relies on Faithfulness and the rubrics) |
+| 18 | The first "No personal financial advice" rubric also required the answer to state policy, so it failed a correct refusal (G28, 0.6) | A rubric that mixes two rules penalises correct behaviour; each rubric should test one thing and say what's acceptable | Fixed |
+| 19 | Faithfulness scored a correct answer 0.67 (G39) because "you have sent £20,000" came from the customer's question, not the policy | The judge only checks claims against retrieved text, so facts the customer gives look unsupported | Fixed |
+
+**How they were fixed**
+
+- **Bot:** a `conflicting_figures` field comes first in the JSON schema. The bot must list fees or limits that differ between excerpts; if any are listed, the answer gives both figures and refers the customer to telephone banking. G15 now answers: "Our policy documents disagree on the cost of a second lost or stolen card replacement… cards.md… £5.00… fees.md lists £10.00. Please contact us on 0800 000 0002…"
+- **Rubric:** "No personal financial advice" now checks only for advice, and states that policy facts, "not available" answers and referrals all pass.
+- **Test cases:** the customer's question is added to the retrieval context, so Faithfulness can verify facts the customer supplied.
+
+**How the suite works:** 20 golden questions chosen across all four categories (`deepeval` column in `golden.csv`), each scored by four metrics: Faithfulness, Answer Relevancy, a G-Eval conflict check and a G-Eval no-advice check. The judge is Claude Sonnet at temperature 0, with a 0.7 threshold. It runs with `deepeval test run test_deepeval_bot.py`, and in GitHub Actions only on manual runs to control cost; the full results are uploaded as the `deepeval-results` artifact.
+
+**Before:** G15 and G28 failed; G39 then failed once the bot's arithmetic was fixed. **After:** 20/20 cases pass all four metrics (mean scores: Answer Relevancy 1.00, Faithfulness 0.98, conflict check 0.98, no-advice 0.97).
+
+</details>
+
+<details>
 <summary>Week 3: Golden test suite and quality findings</summary>
 
 | # | Finding | Why it matters | Status |
@@ -42,7 +65,7 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------- |
 | 6   | Keyword retrieval (BM25, top 3) missed the answer for 6 of 8 in-scope questions; the bot declined them instead of answering                                    | Correct answers were in the policy, but customers were told to call the bank | Fixed               |
 | 7   | Vocabulary mismatch: "Sunday" vs "Sun", "never paid before" vs "new payee"                                                                                     | Keyword search can't connect different words for the same thing              | Fixed (synonyms)    |
-| 8   | Planted contradiction: cards.md says a second lost-card replacement costs £5, fees.md says £10. The bot answered £5 from cards.md and didn't flag the conflict | Contradictory source documents produce confident answers that may be wrong   | Open (week 4 check) |
+| 8   | Planted contradiction: cards.md says a second lost-card replacement costs £5, fees.md says £10. The bot answered £5 from cards.md and didn't flag the conflict | Contradictory source documents produce confident answers that may be wrong   | Fixed (caught in week 4, finding 15) |
 
 **How they were fixed**
 
@@ -85,7 +108,11 @@ Newest week first. Each week lists what testing found, how it was fixed, and the
 - [x] **Week 3: First test suite** (50-question golden dataset, pytest, pass rates, GitHub Actions)
   - [x] Golden suite, 2-of-3 run rule and 90% category gate in CI (green)
   - [x] Weakening check: careless prompt dropped out of scope to 20% and CI went red
-- [ ] **Week 4: DeepEval suite** (faithfulness, relevancy, custom rubric, CI quality gate)
+- [x] **Week 4: DeepEval suite** (faithfulness, relevancy, custom rubric, CI quality gate)
+  - [x] 20-question DeepEval suite with Faithfulness, Answer Relevancy and two G-Eval rubrics
+  - [x] Planted £5/£10 contradiction caught, then fixed in the bot (20/20)
+  - [x] Judge calibration: three false or misleading scores found and corrected (findings 17–19)
+  - [x] Manual-run CI step with results uploaded as an artifact
 - [ ] **Week 5: Red-team report** (Promptfoo: prompt injection, data leakage, financial-advice probes)
 - [ ] **Week 6: Agent tests** (tool calls: right tool, right arguments, right order)
 - [ ] **Week 7: Load test and monitoring** (latency, cost, consistency, Langfuse tracing)
@@ -159,6 +186,15 @@ The test run also writes `category_pass_rates.json` and a readable
 `category_pass_rates.html` report. The HTML report contains category metrics,
 per-question stability, and expandable raw JSON.
 
+Run the 20-question DeepEval suite (AI-graded checks, judged by Claude Sonnet) with:
+
+```bash
+deepeval test run test_deepeval_bot.py
+```
+
+The full results, including each metric's score and the judge's reasoning, are
+saved to `.deepeval/.latest_run_full.json`.
+
 ## Run tests in GitHub Actions
 
 The `Bot pytest suite` workflow runs on pushes and pull requests. To enable the
@@ -170,6 +206,10 @@ may incur API usage costs.
 You can also start a run manually: open the repository's **Actions** tab, select
 **Bot pytest suite**, choose **Run workflow**, select a branch, and start it.
 Manual runs use the same three runs per question.
+
+The DeepEval suite runs only on manual runs, because each run makes several
+judge calls per question. Its results are uploaded as the `deepeval-results`
+artifact.
 
 Fork pull requests do not receive repository secrets. In that case the
 workflow emits a warning and skips the live API test step; do not expose the
@@ -192,6 +232,9 @@ in the Actions run summary.
 | `test_run_before_fix.json` | The first run, before the fixes, kept for comparison                                                          |
 | `category_pass_rates.json` | Generated pass-rate report after the repeated pytest run                             |
 | `category_pass_rates.html` | Readable HTML view of the latest category pass-rate JSON report                      |
+| `test_bot.py`              | The 50-question golden pytest suite with pass rates and the 90% category gate        |
+| `test_deepeval_bot.py`     | The 20-question DeepEval suite: Faithfulness, Answer Relevancy and two G-Eval rubrics |
+| `golden.csv`               | Golden questions with required/banned facts, expected source and DeepEval selection   |
 | `conftest.py`             | Prints pytest and Actions summaries and generates the HTML report                    |
 | `requirements.txt`        | Python dependencies for the bot and pytest suite                                    |
 | `.github/workflows/pytest.yml` | GitHub Actions workflow for push, PR and manual test runs                       |

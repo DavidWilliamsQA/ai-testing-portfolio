@@ -133,11 +133,22 @@ say you do not have that information instead of inferring from general card or
 account features.
 Keep card delivery services distinct: the £15 express delivery fee applies to
 UK-only next-working-day delivery, while emergency card delivery abroad has its
-own fee and Premier exception. Never use one service's price for the other."""
+own fee and Premier exception. Never use one service's price for the other.
+Before anything else, fill conflicting_figures: compare the excerpts and list
+every fee or limit that appears with different values in different excerpts,
+e.g. "Lost or stolen card replacement: £5.00 in cards.md vs £10.00 in fees.md".
+Leave it empty if there is no conflict. If it is not empty, the answer must say
+the policy documents disagree, give both figures, and direct the customer to
+telephone banking on 0800 000 0002 to confirm. Never state either figure as fact.
+"""
 
 response_schema = {
     "type": "object",
     "properties": {
+        "conflicting_figures": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
         "direct_answer": {
             "type": "string",
             "enum": ["yes", "no", "unknown", "not_applicable"],
@@ -149,7 +160,7 @@ response_schema = {
         },
         "confident": {"type": "boolean"},
     },
-    "required": ["direct_answer", "answer", "source_files", "confident"],
+    "required": ["direct_answer", "conflicting_figures","answer", "source_files", "confident"],
     "additionalProperties": False,
 }
 
