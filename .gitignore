@@ -5,3 +5,4 @@ __pycache__
 .deepeval/
 deepeval_results.json
 results.xml
+redteam.yaml
