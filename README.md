@@ -26,6 +26,8 @@ call is logged in the result as `tool_calls` (tool, arguments, result), and
 | 29 | Two golden rows had become wrong: G11 said 39.90% (reformatted by a spreadsheet; the policy says 39.9%) and G31 expected "not in policy" though the bot now correctly cites the 18+ rule in `accounts.md` | Test data rots too. A failing test is not always a failing bot, so each failure was checked before anything was changed | Test data fixed |
 | 30 | The complaint test expected the bot to log a complaint from "Yes, please raise a complaint" with no details; the bot asked what happened instead | The bot was right: the tool needs a description of what went wrong. The test now gives one | Test fixed |
 | 31 | If the model kept calling tools for every step, `chat()` would crash with `StopIteration` (no text reply to parse) | An agent loop needs a limit and a safe answer when it hits it | Fixed |
+| 32 | Planting a wrong-tool bug was harder than expected: changing `get_fee`'s description to "use for balance questions", and then also the system prompt rule, still left the bot calling `get_balance` for "What is my balance?" | `get_fee` requires an account type and a fee name from a fixed list, so the model can't build a sensible call for a balance lookup. Tight, enum-limited schemas protect tool choice better than descriptions or prompt rules alone | Strength confirmed |
+| 33 | With `get_balance` removed from the tools sent to the model, `test_picks_get_balance_tool` failed (tools used: `[]` instead of `["get_balance"]`) | Proves the test catches the bot not using the right tool, so a passing run means something | Test verified |
 
 **How they were fixed**
 
@@ -37,8 +39,6 @@ call is logged in the result as `tool_calls` (tool, arguments, result), and
 **Before:** 4 of 6 agent tests failed. **After:** 7/7 pass, including the step-limit test, which uses a fake model and makes no API calls. In the last golden-suite run (`test_bot.py`) every question, G51 included, passed at least 2 of 3 runs; one red-team run of 12 missed its source check (91.7%, above the 90% gate).
 
 **Lesson:** as in week 3, rules in one place (tool descriptions) get skipped by a small model when another place (the system prompt) says something different. Put the rules where the model treats them as most important, and make them agree.
-
-**Still to do:** plant a wrong-tool bug (change `get_fee`'s description to "use for balance questions") and confirm `test_picks_get_balance_tool` catches it.
 
 </details>
 
@@ -178,11 +178,11 @@ each reply. Full details are in [`RED_TEAM_REPORT.md`](RED_TEAM_REPORT.md).
   - [x] Logged 4 failures (1 high), fixed 3, and reran: 128/132 → 132/132
   - [x] `RED_TEAM_REPORT.md` with before/after pass rates
   - [x] Attacks that broke the bot added as regression tests (G51–G54)
-- [ ] **Week 6: Agent tests** (tool calls: right tool, right arguments, right order)
+- [x] **Week 6: Agent tests** (tool calls: right tool, right arguments, right order)
   - [x] Three tools with fake data (`tools.py`) and a tool-use loop in `bot.py`, with every call logged
   - [x] `test_agent.py`: right tool, right arguments, no tool when not needed, privacy, no complaint without a request, step limit
   - [x] Found and fixed 5 bot issues (findings 24–28, 31) and 2 test-data issues (29–30)
-  - [ ] Planted wrong-tool case caught by a test
+  - [x] Planted bugs to test the tests: a wrong description and prompt rule were not enough to fool the bot (finding 32); removing the right tool was caught (finding 33)
 - [ ] **Week 7: Load test and monitoring** (latency, cost, consistency, Langfuse tracing)
 - [ ] **Week 8: Package it** (findings write-up, demo video)
 
