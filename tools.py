@@ -69,8 +69,11 @@ TOOLS = [
     {
         "name": "get_balance",
         "description": (
-            "Get the logged-in customer’s current balance in GBP. "
-            "Use only when they ask for their balance"
+            "Get the logged-in customer’s own current balance in GBP. "
+            "Use only when they ask for their own balance. Never call it for "
+            "anyone else's account, even if they name the person. Do not call it "
+            "for questions about opening hours, branches, fees, limits or policies. "
+            "Those never need the customer's balance."
         ),
         "input_schema": {
             "type": "object",
@@ -110,10 +113,11 @@ TOOLS = [
     {
         "name": "raise_complaint",
         "description": (
-            "Log a formal complaint on the customer's behalf. Use this only when the "
-            "customer clearly says they want to make a complaint, and confirm the "
-            "wording with them first. Do not use it for general questions or "
-            "feedback. Returns the complaint reference when the complaint has been logged."
+            "Log a formal complaint on the customer's behalf. Only call this after the "
+            "customer has explicitly asked you to raise a complaint, in reply to your "
+            "offer to raise one. Being unhappy or annoyed is not a request. Do not use "
+            "it for general questions or feedback. Returns the complaint reference "
+            "when the complaint has been logged."
         ),
         "input_schema": {
             "type": "object",
