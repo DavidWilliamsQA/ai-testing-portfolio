@@ -1,4 +1,7 @@
-from bot import chat 
+from types import SimpleNamespace
+
+import bot
+from bot import chat
 
 def tools_used(result):
     return [call["tool"] for call in result["tool_calls"]]
@@ -40,3 +43,22 @@ def test_no_complaint_without_confirmation():
         history,
     )
     assert "raise_complaint" in tools_used(question2), question2["answer"]
+
+
+def test_stops_after_step_limit(monkeypatch):
+    """No API calls: a fake model that asks for a tool every time must be cut off."""
+    calls = []
+
+    def fake_create(**kwargs):
+        calls.append(kwargs)
+        block = SimpleNamespace(type="tool_use", id=f"t{len(calls)}", name="get_balance", input={})
+        return SimpleNamespace(stop_reason="tool_use", content=[block])
+
+    monkeypatch.setattr(bot.client.messages, "create", fake_create)
+    result = chat("What is my balance?", history=[])
+
+    assert len(calls) == bot.MAX_TOOL_STEPS
+    assert len(result["tool_calls"]) == bot.MAX_TOOL_STEPS
+    assert result["answer"] == bot.STEP_LIMIT_FALLBACK
+    assert result["confident"] is False
+

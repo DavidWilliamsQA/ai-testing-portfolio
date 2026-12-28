@@ -41,6 +41,12 @@ SYNONYMS = {
     "contactless": "contactless per transaction limit",
 }
 
+MAX_TOOL_STEPS = 5
+STEP_LIMIT_FALLBACK = (
+    "Sorry, I couldn't complete that request. Please contact us by telephone "
+    "banking on 0800 000 0002 or live chat."
+)
+
 TOOLS_FUNCTIONS = {
     "get_balance": get_balance,
     "get_fee": get_fee,
@@ -215,7 +221,7 @@ def chat(question, history):
     ]
     tool_log = []
 
-    for step in range(5):
+    for step in range(MAX_TOOL_STEPS):
         response = client.messages.create(
             model=model,
             max_tokens=1000,
@@ -251,8 +257,19 @@ def chat(question, history):
         messages.append({"role": "user", "content": tool_results})
 
         
-    response_text = next(b.text for b in response.content if b.type == "text")
-    result = json.loads(response_text)
+    response_text = next((b.text for b in response.content if b.type == "text"), None)
+    if response_text is None:
+        # The step limit was reached while the model was still calling tools.
+        result = {
+            "conflicting_figures": [],
+            "direct_answer": "unknown",
+            "answer": STEP_LIMIT_FALLBACK,
+            "source_files": [],
+            "confident": False,
+        }
+        response_text = json.dumps(result)
+    else:
+        result = json.loads(response_text)
     history.extend(
         [
             {"role": "user", "content": user_content},
