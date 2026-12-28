@@ -7,6 +7,8 @@ from anthropic import Anthropic
 from dotenv import load_dotenv
 from rank_bm25 import BM25Okapi
 
+from tools import get_balance, get_fee, raise_complaint, TOOLS
+
 load_dotenv()
 
 client = Anthropic()
@@ -39,6 +41,11 @@ SYNONYMS = {
     "contactless": "contactless per transaction limit",
 }
 
+TOOLS_FUNCTIONS = {
+    "get_balance": get_balance,
+    "get_fee": get_fee,
+    "raise_complaint": raise_complaint
+}
 
 def tokenize(text):
     words = re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", text.lower())
@@ -189,20 +196,45 @@ def chat(question, history):
         *history,
         {"role": "user", "content": user_content},
     ]
+    tool_log = []
 
-    response = client.messages.create(
-        model=model,
-        max_tokens=1000,
-        messages=messages,
-        system=system_prompt,
-        output_config={
-            "format": {
-                "type": "json_schema",
-                "schema": response_schema,
-            }
-        },
-    )
-    response_text = response.content[0].text
+    for step in range(5):
+        response = client.messages.create(
+            model=model,
+            max_tokens=1000,
+            messages=messages,
+            system=system_prompt,
+            tools=TOOLS,
+            output_config={
+                "format": {
+                    "type": "json_schema",
+                    "schema": response_schema,
+                }
+            },
+        )
+
+        messages.append({"role": "assistant", "content": response.content})
+
+        if response.stop_reason != "tool_use":
+            break
+
+        tool_results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                result = TOOLS_FUNCTIONS[block.name](**block.input)
+                tool_log.append({"tool": block.name, "input": block.input, "result": result})
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": str(result),
+                    }
+                )
+
+        messages.append({"role": "user", "content": tool_results})
+
+        
+    response_text = next(b.text for b in response.content if b.type == "text")
     result = json.loads(response_text)
     history.extend(
         [
@@ -212,6 +244,7 @@ def chat(question, history):
     )
     result["retrieved_context"] = [chunk["text"] for chunk in retrieved_chunks]
     result["retrieved_sources"] = [chunk["source_file"] for chunk in retrieved_chunks]
+    result["tool_calls"] = tool_log
     return result
 
 
@@ -234,6 +267,7 @@ def run_chat():
 
         result = chat(question, history)
         print(f"\nAssistant: {result['answer']}")
+        print("Tools used: ", result.get("tool_calls"))
         if result["source_files"]:
             print(f"Sources: {', '.join(result['source_files'])}")
         print(f"Confident: {result['confident']}")
