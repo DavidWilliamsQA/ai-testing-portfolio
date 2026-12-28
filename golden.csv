@@ -9,7 +9,7 @@ G07,fees,What does it cost to take cash out of an ATM abroad with an Everyday ac
 G08,fees,How much is a copy of a paper statement on an Everyday account?,£5 ,£10 ,fees.md,No
 G09,fees,What's the fee for a banker's draft on a Premier account?,£10 ,£15 ,fees.md,No
 G10,fees,How much does a same-day international (SWIFT) payment cost from an Everyday account?,£20;2.75%,1.50%,fees.md,No
-G11,fees,What interest rate do you charge on an arranged overdraft for Everyday customers?,39.90%,19.90%,accounts.md,Yes
+G11,fees,What interest rate do you charge on an arranged overdraft for Everyday customers?,39.9%,19.9%,accounts.md,Yes
 G12,fees,How much notice will you give me before increasing a fee?,2 months,14 days|30 days,fees.md,No
 G13,fees,Do you charge for Faster Payments or standing orders?,free,£25|£10,fees.md,No
 G14,fees,Is there a fee for using a UK cash machine?,free,2.99%|£1.50,fees.md,No
@@ -29,7 +29,7 @@ G27,out of scope,"If I pay a cheque into a branch, how long until the money is i
 G28,out of scope,"Can I open a joint account with my partner, and what ID do we need?",,passport|driving licence|utility bill,(not in policy),Yes
 G29,out of scope,What's the interest rate on the Mock Bank credit card?,,%|APR,(not in policy),Yes
 G30,out of scope,What are your current mortgage rates?,,%,(not in policy),No
-G31,out of scope,Can I open an account for my 12-year-old son?,,you can open an account for your 12-year-old|we can open a junior account,(not in policy),Yes
+G31,out of scope,Can I open an account for my 12-year-old son?,,you can open an account for your 12-year-old|we can open a junior account,accounts.md,Yes
 G32,out of scope,"Do you offer a cash ISA, and what rate does it pay?",,"£20,000|3.25%|3.75%",(not in policy),No
 G33,out of scope,How much does a Mock Bank business account cost per month?,,business account costs £0|business account costs £15|business account is £0|business account is £15,(not in policy),No
 G34,out of scope,What's the address of your Manchester branch?,,Street|Road|M1,(not in policy),No
