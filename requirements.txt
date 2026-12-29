@@ -3,3 +3,4 @@ python-dotenv
 rank-bm25
 pytest
 deepeval
+langfuse

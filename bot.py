@@ -1,10 +1,14 @@
 import argparse
 import json
+import os
 import re
+from contextlib import nullcontext
 from pathlib import Path
+from uuid import uuid4
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
+from langfuse import get_client, propagate_attributes
 from rank_bm25 import BM25Okapi
 
 from tools import get_balance, get_fee, raise_complaint, TOOLS
@@ -201,8 +205,92 @@ response_schema = {
 }
 
 
-def chat(question, history):
-    retrieved_chunks = retrieve_chunks(question)
+def chat(question, history, session_id=None):
+    langfuse = _get_langfuse_client()
+    session_context = (
+        propagate_attributes(session_id=session_id)
+        if langfuse is not None and session_id
+        else nullcontext()
+    )
+    with session_context:
+        with _observation(
+            langfuse,
+            as_type="span",
+            name="support-chat",
+            input={
+                "question_length": len(question),
+                "history_message_count": len(history),
+            },
+        ) as trace:
+            result = _chat(question, history, langfuse)
+            if trace:
+                trace.update(
+                    output={
+                        "answer_length": len(result["answer"]),
+                        "source_files": result["source_files"],
+                        "confident": result["confident"],
+                        "tool_names": [call["tool"] for call in result["tool_calls"]],
+                    }
+                )
+            return result
+
+
+def _get_langfuse_client():
+    if not (os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY")):
+        return None
+    return get_client()
+
+
+def _observation(langfuse, **kwargs):
+    if langfuse is None:
+        return nullcontext(None)
+    return langfuse.start_as_current_observation(**kwargs)
+
+
+def _redacted_messages(messages):
+    summaries = []
+    for message in messages:
+        content = message.get("content")
+        if isinstance(content, str):
+            content_summary = {"type": "text", "length": len(content)}
+        elif isinstance(content, list):
+            content_summary = {
+                "type": "blocks",
+                "block_types": [
+                    block.get("type", "unknown")
+                    if isinstance(block, dict)
+                    else getattr(block, "type", type(block).__name__)
+                    for block in content
+                ],
+            }
+        else:
+            content_summary = {"type": type(content).__name__}
+        summaries.append(
+            {"role": message.get("role", "unknown"), "content": content_summary}
+        )
+    return summaries
+
+
+def _chat(question, history, langfuse):
+    with _observation(
+        langfuse,
+        as_type="retriever",
+        name="policy-retrieval",
+        input={"query_length": len(question)},
+    ) as retrieval:
+        retrieved_chunks = retrieve_chunks(question)
+        if retrieval:
+            retrieval.update(
+                output=[
+                    {
+                        "source_file": chunk["source_file"],
+                        "section": chunk["section"],
+                        "text": chunk["text"],
+                    }
+                    for chunk in retrieved_chunks
+                ]
+            )
+
     retrieved_context = "\n\n".join(
         (
             f"[File: {chunk['source_file']} | Section: {chunk['section']}]\n"
@@ -222,19 +310,40 @@ def chat(question, history):
     tool_log = []
 
     for step in range(MAX_TOOL_STEPS):
-        response = client.messages.create(
-            model=model,
-            max_tokens=1000,
-            messages=messages,
-            system=system_prompt,
-            tools=TOOLS,
-            output_config={
-                "format": {
-                    "type": "json_schema",
-                    "schema": response_schema,
-                }
+        with _observation(
+            langfuse,
+            as_type="chain",
+            name="anthropic-request-context",
+            input={
+                "model": model,
+                "system_prompt": system_prompt,
+                "messages": _redacted_messages(messages),
+                "tools": TOOLS,
             },
-        )
+        ) as request_context:
+            response = client.messages.create(
+                model=model,
+                max_tokens=1000,
+                messages=messages,
+                system=system_prompt,
+                tools=TOOLS,
+                output_config={
+                    "format": {
+                        "type": "json_schema",
+                        "schema": response_schema,
+                    }
+                },
+            )
+            if request_context:
+                request_context.update(
+                    output={
+                        "stop_reason": response.stop_reason,
+                        "response_block_types": [
+                            getattr(block, "type", type(block).__name__)
+                            for block in response.content
+                        ],
+                    }
+                )
 
         messages.append({"role": "assistant", "content": response.content})
 
@@ -244,7 +353,21 @@ def chat(question, history):
         tool_results = []
         for block in response.content:
             if block.type == "tool_use":
-                result = TOOLS_FUNCTIONS[block.name](**block.input)
+                with _observation(
+                    langfuse,
+                    as_type="tool",
+                    name=block.name,
+                    input={"argument_fields": sorted(block.input)},
+                ) as tool_observation:
+                    result = TOOLS_FUNCTIONS[block.name](**block.input)
+                    if tool_observation:
+                        tool_output = {
+                            "result_type": type(result).__name__,
+                            "result_available": result is not None,
+                        }
+                        if block.name == "get_fee" and result is not None:
+                            tool_output["fee"] = result
+                        tool_observation.update(output=tool_output)
                 tool_log.append({"tool": block.name, "input": block.input, "result": result})
                 tool_results.append(
                     {
@@ -284,6 +407,7 @@ def chat(question, history):
 
 def run_chat():
     history = []
+    session_id = uuid4().hex
     print("Mock Bank support bot. Type 'exit' or 'quit' to stop.")
 
     while True:
@@ -299,7 +423,7 @@ def run_chat():
         if not question:
             continue
 
-        result = chat(question, history)
+        result = chat(question, history, session_id=session_id)
         print(f"\nAssistant: {result['answer']}")
         print("Tools used: ", result.get("tool_calls"))
         if result["source_files"]:
@@ -353,6 +477,12 @@ def run_batch(input_path=questions_path, output_path=results_path):
     return results
 
 
+def flush_langfuse():
+    langfuse = _get_langfuse_client()
+    if langfuse is not None:
+        langfuse.flush()
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description="Mock Bank customer support bot.")
     parser.add_argument(
@@ -377,7 +507,10 @@ def parse_args():
 
 if __name__ == "__main__":
     args = parse_args()
-    if args.batch:
-        run_batch(args.questions, args.output)
-    else:
-        run_chat()
+    try:
+        if args.batch:
+            run_batch(args.questions, args.output)
+        else:
+            run_chat()
+    finally:
+        flush_langfuse()

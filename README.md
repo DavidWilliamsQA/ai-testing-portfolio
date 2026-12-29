@@ -200,6 +200,22 @@ Create a `.env` file with your API key:
 ANTHROPIC_API_KEY=your-key-here
 ```
 
+Langfuse tracing is optional. To enable it, add your Langfuse project keys to the
+same `.env` file. Leave these unset to run without tracing:
+
+```
+LANGFUSE_PUBLIC_KEY=your-public-key
+LANGFUSE_SECRET_KEY=your-secret-key
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
+```
+
+For a non-EU Langfuse project, set `LANGFUSE_BASE_URL` to its region-specific
+host. Traces include model names, token usage, retrieved policy excerpts,
+source filenames, and structural summaries, but do not include raw customer
+messages, conversation content, tool arguments, account-specific tool results,
+or final answers. A `get_fee` observation includes the returned policy fee.
+Short-lived CLI runs flush pending traces before exit.
+
 Then start the terminal chat bot:
 
 ```bash
