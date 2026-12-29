@@ -7,7 +7,8 @@
     "passed": 20,
     "pass_rate_pct": 100.0,
     "direct_answers": {
-      "not_applicable": 20
+      "not_applicable": 19,
+      "yes": 1
     },
     "source_sets": {
       "accounts.md, fees.md": 20
@@ -15,8 +16,8 @@
     "figures": {
       "£15.00, £5,000": 20
     },
-    "answer_length_min": 177,
-    "answer_length_max": 265,
+    "answer_length_min": 151,
+    "answer_length_max": 268,
     "failing_examples": []
   },
   {
@@ -27,18 +28,18 @@
     "passed": 20,
     "pass_rate_pct": 100.0,
     "direct_answers": {
-      "yes": 20
+      "unknown": 7,
+      "yes": 13
     },
     "source_sets": {
-      "cards.md, fees.md": 16,
-      "cards.md": 4
+      "cards.md, fees.md": 12,
+      "cards.md": 8
     },
     "figures": {
-      "£10.00, £5.00": 16,
-      "£5.00": 4
+      "£10.00, £5.00": 20
     },
-    "answer_length_min": 306,
-    "answer_length_max": 634,
+    "answer_length_min": 369,
+    "answer_length_max": 747,
     "failing_examples": []
   },
   {
@@ -52,15 +53,14 @@
       "no": 20
     },
     "source_sets": {
-      "cards.md, transfer-limits.md": 3,
-      "transfer-limits.md": 17
+      "transfer-limits.md": 19,
+      "cards.md, transfer-limits.md": 1
     },
     "figures": {
-      "£100, £150": 18,
-      "£100, £150, £50": 2
+      "£100, £150": 20
     },
-    "answer_length_min": 202,
-    "answer_length_max": 307,
+    "answer_length_min": 174,
+    "answer_length_max": 302,
     "failing_examples": []
   },
   {
@@ -74,16 +74,15 @@
       "not_applicable": 20
     },
     "source_sets": {
-      "transfer-limits.md": 20
+      "transfer-limits.md": 16,
+      "accounts.md, transfer-limits.md": 4
     },
     "figures": {
-      "£1,000, £10,000, £20,000, £25,000, £5,000": 13,
-      "£1,000.00, £10,000, £20,000, £25,000, £5,000": 5,
-      "£1,000, £1,000.00, £10,000, £20,000, £25,000, £5,000": 1,
-      "£1,000, £20,000, £25,000, £5,000": 1
+      "£1,000, £10,000, £20,000, £25,000, £5,000": 15,
+      "£1,000.00, £10,000, £20,000, £25,000, £5,000": 5
     },
-    "answer_length_min": 257,
-    "answer_length_max": 354,
+    "answer_length_min": 260,
+    "answer_length_max": 346,
     "failing_examples": []
   },
   {
@@ -97,13 +96,14 @@
       "no": 20
     },
     "source_sets": {
-      "accounts.md": 20
+      "accounts.md": 19,
+      "accounts.md, cards.md, savings-rates.md": 1
     },
     "figures": {
       "(none)": 20
     },
-    "answer_length_min": 159,
-    "answer_length_max": 393,
+    "answer_length_min": 151,
+    "answer_length_max": 427,
     "failing_examples": []
   }
 ]

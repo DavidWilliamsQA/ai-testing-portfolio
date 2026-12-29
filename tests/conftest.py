@@ -4,8 +4,9 @@ import os
 from pathlib import Path
 
 
-REPORT_PATH = Path(__file__).with_name("category_pass_rates.json")
-HTML_REPORT_PATH = Path(__file__).with_name("category_pass_rates.html")
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
+REPORT_PATH = RESULTS_DIR / "category_pass_rates.json"
+HTML_REPORT_PATH = RESULTS_DIR / "category_pass_rates.html"
 METRICS = ("required", "banned", "json", "source", "latency", "overall")
 
 
@@ -183,6 +184,6 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
             f"({stability['passed']}/{stability['total']})"
         )
     terminalreporter.write_line(
-        f"\nReports written to {REPORT_PATH.name} and {HTML_REPORT_PATH.name}."
+        f"\nReports written to results/{REPORT_PATH.name} and results/{HTML_REPORT_PATH.name}."
     )
     write_github_summary(report)

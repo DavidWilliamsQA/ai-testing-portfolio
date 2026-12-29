@@ -5,8 +5,8 @@ different yes/no verdicts, cited sources and figures the bot gave. If Langfuse k
 are set, each answer's trace also gets a `golden_pass` score for the dashboard.
 
 Usage:
-    python consistency.py            # 5 questions x 20 runs (about $0.55)
-    python consistency.py -n 5       # quicker, 5 runs each
+    python scripts/consistency.py            # 5 questions x 20 runs (about $0.55)
+    python scripts/consistency.py -n 5       # quicker, 5 runs each
 """
 
 import argparse
@@ -15,8 +15,15 @@ import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
-import bot
-from test_bot import (
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+RESULTS_DIR = ROOT / "results"
+
+import bot  # noqa: E402
+from tests.test_bot import (  # noqa: E402
     GOLDEN_CASES,
     banned_phrases_pass,
     expected_source_pass,
@@ -95,9 +102,9 @@ def main():
                 f"{len(summary['figures'])} figure set(s)"
             )
 
-    with open("consistency.json", "w", encoding="utf-8") as f:
+    with open(RESULTS_DIR / "consistency.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
-    print("\nFull results written to consistency.json")
+    print("\nFull results written to results/consistency.json")
     bot.flush_langfuse()
 
 

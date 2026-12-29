@@ -85,14 +85,14 @@ def run_test_cases(test_cases):
     return results
 
 def run_test_cases_from_file():
-    with open("test_questions.json", "r") as f:
+    with open(Path(__file__).with_name("test_questions.json"), "r") as f:
         test_cases = json.load(f)
 
     results = run_test_cases(test_cases)
 
     # print(json.dumps(results, indent=2))
 
-    with open("test_run.json", "w") as f:
+    with open(Path(__file__).with_name("test_run.json"), "w") as f:
           json.dump(results, f, indent=2)
     # return results
 

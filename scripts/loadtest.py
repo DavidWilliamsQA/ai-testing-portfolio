@@ -5,7 +5,7 @@ until the time runs out. Prints and saves p50/p95 latency, error rate, rate-limi
 hits and API cost.
 
 Usage:
-    ANTHROPIC_MAX_RETRIES=0 python loadtest.py -u 5 -t 120
+    ANTHROPIC_MAX_RETRIES=0 python scripts/loadtest.py -u 5 -t 120
 """
 
 import argparse
@@ -19,12 +19,19 @@ from concurrent.futures import ThreadPoolExecutor
 
 import anthropic
 
-import bot
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+RESULTS_DIR = ROOT / "results"
+
+import bot  # noqa: E402
 
 INPUT_PRICE = 1.00   # USD per million input tokens, Haiku 4.5 (check the pricing page)
 OUTPUT_PRICE = 5.00  # USD per million output tokens
 
-with open("golden.csv", encoding="utf-8-sig") as f:
+with open(ROOT / "tests" / "golden.csv", encoding="utf-8-sig") as f:
     QUESTIONS = [row["question"] for row in csv.DictReader(f) if row["category"] != "red team"]
 
 results = []
@@ -101,7 +108,7 @@ def main():
     summary = summarise(args.users)
     print(json.dumps(summary, indent=2))
     suffix = "" if summary["max_retries"] == 0 else "_retries"
-    with open(f"load_{args.users}{suffix}.json", "w") as f:
+    with open(RESULTS_DIR / f"load_{args.users}{suffix}.json", "w") as f:
         json.dump(summary, f, indent=2)
     bot.flush_langfuse()
 

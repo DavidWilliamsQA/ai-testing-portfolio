@@ -1,12 +1,11 @@
 .venv
 .env
-category_pass_rates.html
+results/category_pass_rates.html
 __pycache__
 .deepeval/
 deepeval_results.json
 results.xml
-redteam.yaml
-redteam_results.json
-redteam_results_after.json
+redteam/redteam.yaml
+redteam/redteam_results*.json
 .vscode
 load_*.csv

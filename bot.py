@@ -18,8 +18,8 @@ load_dotenv()
 client = Anthropic(max_retries=int(os.getenv("ANTHROPIC_MAX_RETRIES", "2")))
 model = "claude-haiku-4-5-20251001"
 policy_dir = Path(__file__).with_name("policy")
-questions_path = Path(__file__).with_name("bot_test_questions.json")
-results_path = Path(__file__).with_name("bot_test_run.json")
+questions_path = Path(__file__).parent / "tests" / "bot_test_questions.json"
+results_path = Path(__file__).parent / "results" / "bot_test_run.json"
 heading_pattern = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
 
@@ -78,6 +78,73 @@ def retrieve_chunks(question, limit=5):
         reverse=True,
     )
     return [policy_chunks[index] for index in ranked_indices[:limit]]
+
+TABLE_ROW_PATTERN = re.compile(r"^\|(.+)\|\s*$")
+AMOUNT_PATTERN = re.compile(r"£\d+(?:,\d{3})*(?:\.\d{2})?")
+LABEL_IGNORE_WORDS = {"fee", "fees", "charge", "the", "a", "of", "and", "or"}
+
+
+def _normalise_amount(amount):
+    value = float(amount.replace("£", "").replace(",", ""))
+    return f"£{value:,.2f}"
+
+
+def _fee_rows(chunk):
+    """Yield (label, label_words, amounts) for each table row in a chunk that has £ amounts."""
+    for line in chunk["text"].splitlines():
+        match = TABLE_ROW_PATTERN.match(line.strip())
+        if not match:
+            continue
+        cells = [cell.strip() for cell in match.group(1).split("|")]
+        if not cells or set(cells[0]) <= set("-: "):
+            continue
+        amounts = {
+            _normalise_amount(amount)
+            for cell in cells[1:]
+            for amount in AMOUNT_PATTERN.findall(cell)
+        }
+        if not amounts:
+            continue
+        words = {
+            word
+            for word in re.findall(r"[a-z]+", cells[0].lower())
+            if word not in LABEL_IGNORE_WORDS
+        }
+        if words:
+            yield cells[0], words, amounts
+
+
+def find_policy_conflicts(chunks):
+    """Find fees that appear in two different policy files with no amount in common.
+
+    Labels match when one label's words are all contained in the other's
+    (for example "Lost or stolen card" and "Lost or stolen card replacement").
+    """
+    rows = [
+        (chunk["source_file"], label, words, amounts)
+        for chunk in chunks
+        for label, words, amounts in _fee_rows(chunk)
+    ]
+    conflicts = []
+    seen = set()
+    for i, (file_a, label_a, words_a, amounts_a) in enumerate(rows):
+        for file_b, label_b, words_b, amounts_b in rows[i + 1:]:
+            if file_a == file_b:
+                continue
+            if not (words_a <= words_b or words_b <= words_a):
+                continue
+            if amounts_a & amounts_b:
+                continue
+            key = tuple(sorted([(file_a, label_a), (file_b, label_b)]))
+            if key in seen:
+                continue
+            seen.add(key)
+            conflicts.append(
+                f"{label_a}: {', '.join(sorted(amounts_a))} in {file_a} vs "
+                f"{label_b}: {', '.join(sorted(amounts_b))} in {file_b}"
+            )
+    return conflicts
+
 
 def load_policy_chunks():
     policy_files = sorted(policy_dir.glob("*.md"))
@@ -177,6 +244,9 @@ own fee and Premier exception. Never use one service's price for the other.
 Before anything else, fill conflicting_figures: compare the excerpts and list
 every fee or limit that appears with different values in different excerpts,
 e.g. "Lost or stolen card replacement: £5.00 in cards.md vs £10.00 in fees.md".
+A <detected_policy_conflicts> block, when present, was found by checking the
+excerpts automatically and is always correct. If the customer's question is about
+any fee it lists, copy that conflict into conflicting_figures.
 Leave it empty if there is no conflict. If it is not empty, the answer must say
 the policy documents disagree, give both figures, and direct the customer to
 telephone banking on 0800 000 0002 to confirm. Never state either figure as fact.
@@ -299,9 +369,18 @@ def _chat(question, history, langfuse):
         )
         for chunk in retrieved_chunks
     )
+    detected_conflicts = find_policy_conflicts(retrieved_chunks)
+    conflict_block = ""
+    if detected_conflicts:
+        conflict_block = (
+            "<detected_policy_conflicts>\n"
+            + "\n".join(detected_conflicts)
+            + "\n</detected_policy_conflicts>\n\n"
+        )
     user_content = (
         "Use these retrieved policy excerpts to answer the customer's latest question.\n"
         f"<retrieved_policy>\n{retrieved_context}\n</retrieved_policy>\n\n"
+        f"{conflict_block}"
         f"<customer_message>\n{question}\n</customer_message>"
     )
     messages = [
@@ -428,6 +507,7 @@ def _chat(question, history, langfuse):
     result["retrieved_context"] = [chunk["text"] for chunk in retrieved_chunks]
     result["retrieved_sources"] = [chunk["source_file"] for chunk in retrieved_chunks]
     result["tool_calls"] = tool_log
+    result["detected_conflicts"] = detected_conflicts
     result["usage"] = usage
     return result
 

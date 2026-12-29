@@ -7,12 +7,19 @@ from pathlib import Path
 
 import pytest
 
-from bot import chat, expand_query, retrieve_chunks, system_prompt
+from bot import (
+    chat,
+    expand_query,
+    find_policy_conflicts,
+    policy_chunks,
+    retrieve_chunks,
+    system_prompt,
+)
 
 
 ROOT = Path(__file__).resolve().parent
 GOLDEN_CSV = ROOT / "golden.csv"
-PASS_RATES_PATH = ROOT / "category_pass_rates.json"
+PASS_RATES_PATH = ROOT.parent / "results" / "category_pass_rates.json"
 RESPONSE_TIME_LIMIT_SECONDS = float(os.getenv("BOT_RESPONSE_TIME_LIMIT", "10"))
 RUNS_PER_QUESTION = int(os.getenv("BOT_RUNS_PER_QUESTION", "3"))
 MIN_PASSING_RUNS = int(
@@ -151,7 +158,8 @@ def test_required_fact_delimiters_support_all_and_any():
     ]
     assert parse_required_fact_groups(cases_by_id["G15"]["must_include"]) == [
         ["£5"],
-        ["12 months", "12-month"],
+        ["£10"],
+        ["0800 000 0002"],
     ]
     assert parse_required_fact_groups(cases_by_id["G50"]["must_include"]) == [
         ["free", "no fee"]
@@ -168,6 +176,13 @@ def test_required_fact_delimiters_support_all_and_any():
     assert required_facts_pass(alternatives, {"answer": "The replacement is free."})
     assert not required_facts_pass(alternatives, {"answer": "A fee applies."})
     assert required_facts_pass(
+        cases_by_id["G15"],
+        {
+            "answer": "Our policy documents disagree: one says £5.00 and another £10.00. "
+            "Please call telephone banking on 0800 000 0002 to confirm."
+        },
+    )
+    assert not required_facts_pass(
         cases_by_id["G15"],
         {"answer": "The first replacement in a 12-month period is free; the next costs £5."},
     )
@@ -196,6 +211,19 @@ def test_expected_source_checks_in_policy_and_out_of_scope_cases():
     assert not expected_source_pass(
         {"expected_source": "(not in policy)"}, {"source_files": ["fees.md"]}
     )
+
+
+def test_conflict_check_finds_only_the_planted_fee_conflict():
+    # The only planted conflict in the policy files: £5 in cards.md vs £10 in fees.md.
+    conflicts = find_policy_conflicts(policy_chunks)
+    assert len(conflicts) == 1
+    assert "£5.00" in conflicts[0] and "£10.00" in conflicts[0]
+    assert "cards.md" in conflicts[0] and "fees.md" in conflicts[0]
+
+
+def test_conflict_check_runs_for_the_lost_card_question():
+    question = "I lost my card in March and again this month. Do I have to pay for the second replacement?"
+    assert find_policy_conflicts(retrieve_chunks(question))
 
 
 def test_scam_question_retrieves_reimbursement_policy():
