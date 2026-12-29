@@ -1,0 +1,16 @@
+{
+  "users": 50,
+  "max_retries": 0,
+  "requests": 1538,
+  "successful": 1538,
+  "p50_ms": 1868,
+  "p95_ms": 3294,
+  "error_rate_pct": 0.0,
+  "rate_limited": 0,
+  "input_tokens": 7154791,
+  "output_tokens": 203040,
+  "cost_usd": 8.17,
+  "first_error": null,
+  "tool_errors": 0,
+  "tool_error_examples": []
+}

@@ -52,7 +52,8 @@ def test_stops_after_step_limit(monkeypatch):
     def fake_create(**kwargs):
         calls.append(kwargs)
         block = SimpleNamespace(type="tool_use", id=f"t{len(calls)}", name="get_balance", input={})
-        return SimpleNamespace(stop_reason="tool_use", content=[block])
+        usage = SimpleNamespace(input_tokens=0, output_tokens=0)
+        return SimpleNamespace(stop_reason="tool_use", content=[block], usage=usage)
 
     monkeypatch.setattr(bot.client.messages, "create", fake_create)
     result = chat("What is my balance?", history=[])

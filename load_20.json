@@ -1,0 +1,14 @@
+{
+  "users": 20,
+  "max_retries": 0,
+  "requests": 618,
+  "successful": 617,
+  "p50_ms": 1914,
+  "p95_ms": 3264,
+  "error_rate_pct": 0.2,
+  "rate_limited": 0,
+  "input_tokens": 2933569,
+  "output_tokens": 80772,
+  "cost_usd": 3.3374,
+  "first_error": "error: TypeError(\"raise_complaint() missing 1 required positional argument: 'text'\") caused by None"
+}

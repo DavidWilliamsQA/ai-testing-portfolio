@@ -1,0 +1,14 @@
+{
+  "users": 5,
+  "max_retries": 0,
+  "requests": 148,
+  "successful": 148,
+  "p50_ms": 1992,
+  "p95_ms": 3282,
+  "error_rate_pct": 0.0,
+  "rate_limited": 0,
+  "input_tokens": 690856,
+  "output_tokens": 18830,
+  "cost_usd": 0.785,
+  "first_error": null
+}

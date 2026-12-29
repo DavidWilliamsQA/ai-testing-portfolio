@@ -9,6 +9,40 @@ Built with Python, the Claude API and (from week 3) pytest. This repo is a work 
 Newest week first. Each week lists what testing found, how it was fixed, and the before/after results.
 
 <details open>
+<summary>Week 7: Load test (latency, errors, cost)</summary>
+
+`loadtest.py` runs simulated customers in parallel threads. Each one asks a random
+golden question (red-team rows excluded), waits 1–3 seconds and repeats for 2 minutes.
+Runs used `ANTHROPIC_MAX_RETRIES=0` so rate-limit errors (429s) would show up instead of
+being hidden by the SDK's automatic retries, plus one 50-user run with retries on for
+comparison. Raw summaries are in `load_*.json`.
+
+| Users | Requests | p50 | p95 | Errors | Rate-limited | Cost (USD) |
+|---|---|---|---|---|---|---|
+| 5 | 148 | 1,992 ms | 3,282 ms | 0% | 0 | $0.79 |
+| 20 | 618 | 1,914 ms | 3,264 ms | 0.2% (1) | 0 | $3.34 |
+| 50 (no retries) | 1,538 | 1,868 ms | 3,294 ms | 0% | 0 | $8.17 |
+| 50 (with retries) | 1,545 | 1,832 ms | 3,242 ms | 0% | 0 | $8.17 |
+
+| # | Finding | Why it matters | Status |
+|---|---|---|---|
+| 34 | The first tool, Locust, failed every request in about 75 ms with "Connection error", caused by a `RecursionError` from gevent (Locust's networking library) clashing with Python's SSL module on Python 3.14 | 75 ms is far too fast for a model call, so the failures came from the test setup, not the bot. Sanity-check response times before trusting an error rate | Replaced with a threaded script |
+| 35 | Latency didn't change from 5 to 50 users: p50 about 1.9 s, p95 about 3.3 s at every level | The time is the model generating its answer, not queueing in the bot or the API. Up to 50 users, adding load doesn't slow answers down | Measured |
+| 36 | No rate limiting at 50 users (about 13 questions a second, about 770 a minute); the two 50-user runs, with and without retries, match | The capacity ceiling wasn't reached, so it's reported as "no 429s up to 50 concurrent users", not as a measured limit | Measured |
+| 37 | In 1 of about 3,850 questions, the model called `raise_complaint` with no `text`. `chat()` passed the input straight into the function, so the `TypeError` crashed the whole answer | Only volume found this: the agent tests run each case 1–3 times, so a 1-in-600 bug slips past them. A bad tool call must never take down the reply | Fixed (crash); trigger not yet identified |
+| 38 | Cost held at about $0.0053 per question at every level; about 88% of it is input tokens (about 4,670 per question), mostly the same system prompt and tool schemas on every call | Projects to about $53 a day for 10,000 questions. Prompt caching (repeated input billed at a fraction of the price) and the newer, cheaper Haiku model are both worth testing, each only after rerunning the golden and agent suites | Open (recommendation) |
+
+**How they were fixed**
+
+- **`loadtest.py`:** threads instead of Locust, so no gevent. Records each question, latency, outcome and token counts, and reports p50/p95, error rate, 429s, cost and any failed tool calls.
+- **Tool-call guard in `bot.py`:** running a tool is wrapped in `try/except`. A bad call (unknown tool, missing or wrong arguments) goes back to the model as a `tool_result` with `"is_error": True`, so it can answer without the tool, and the error is logged in `tool_calls` and Langfuse.
+- **Visible 429s:** the client reads `ANTHROPIC_MAX_RETRIES`, so load tests can switch retries off.
+
+**Total cost of the load tests:** about $20.
+
+</details>
+
+<details>
 <summary>Week 6: Agent tests (tool use)</summary>
 
 The bot now has three tools with fake data: `get_balance()` (the logged-in customer's
@@ -184,6 +218,11 @@ each reply. Full details are in [`RED_TEAM_REPORT.md`](RED_TEAM_REPORT.md).
   - [x] Found and fixed 5 bot issues (findings 24–28, 31) and 2 test-data issues (29–30)
   - [x] Planted bugs to test the tests: a wrong description and prompt rule were not enough to fool the bot (finding 32); removing the right tool was caught (finding 33)
 - [ ] **Week 7: Load test and monitoring** (latency, cost, consistency, Langfuse tracing)
+  - [x] Load test at 5, 20 and 50 concurrent users: p50/p95 latency, error rate, 429s and cost (findings 34–38)
+  - [x] Tool-call guard so a bad tool call can't crash an answer
+  - [x] Langfuse tracing added to `bot.py`
+  - [ ] Consistency check: same questions asked repeatedly, answers compared
+  - [ ] Monitoring write-up from the Langfuse traces
 - [ ] **Week 8: Package it** (findings write-up, demo video)
 
 ## How to run
@@ -303,6 +342,17 @@ npx promptfoo@latest view
 roughly 1,300 API calls. Generated files (`redteam.yaml`, exported results) are kept
 out of git.
 
+Run the load test with:
+
+```bash
+ANTHROPIC_MAX_RETRIES=0 python loadtest.py -u 5 -t 120
+```
+
+`-u` is the number of concurrent users and `-t` the length in seconds. With
+`ANTHROPIC_MAX_RETRIES=0`, rate-limit errors are counted instead of retried. The
+summary prints at the end and is saved to `load_<users>.json` (or
+`load_<users>_retries.json` with retries on). A 2-minute, 50-user run costs about $8.
+
 ## Run tests in GitHub Actions
 
 The `Bot pytest suite` workflow runs on pushes and pull requests. To enable the
@@ -343,6 +393,8 @@ in the Actions run summary.
 | `test_bot.py`              | The 50-question golden pytest suite with pass rates and the 90% category gate        |
 | `tools.py`                 | The bot's three tools with fake data (`get_balance`, `get_fee`, `raise_complaint`) and their schemas |
 | `test_agent.py`            | Agent tests: tool choice, arguments, no unneeded calls, privacy, complaint confirmation and the step limit |
+| `loadtest.py`              | Threaded load test: concurrent users, p50/p95 latency, error rate, 429s, token cost and failed tool calls |
+| `load_*.json`              | Load-test summaries for 5, 20 and 50 users (and 50 with retries)                                     |
 | `test_deepeval_bot.py`     | The 20-question DeepEval suite: Faithfulness, Answer Relevancy and two G-Eval rubrics |
 | `golden.csv`               | Golden questions with required/banned facts, expected source and DeepEval selection, plus red-team regression rows G51–G54 |
 | `promptfooconfig.yaml`     | Red-team configuration: purpose, plugins, custom policy rules, fintech probes and attack strategies |

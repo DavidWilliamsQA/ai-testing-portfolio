@@ -9,3 +9,4 @@ redteam.yaml
 redteam_results.json
 redteam_results_after.json
 .vscode
+load_*.csv

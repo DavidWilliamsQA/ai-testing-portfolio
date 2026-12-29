@@ -15,7 +15,7 @@ from tools import get_balance, get_fee, raise_complaint, TOOLS
 
 load_dotenv()
 
-client = Anthropic()
+client = Anthropic(max_retries=int(os.getenv("ANTHROPIC_MAX_RETRIES", "2")))
 model = "claude-haiku-4-5-20251001"
 policy_dir = Path(__file__).with_name("policy")
 questions_path = Path(__file__).with_name("bot_test_questions.json")
@@ -307,6 +307,7 @@ def _chat(question, history, langfuse):
         *history,
         {"role": "user", "content": user_content},
     ]
+    usage = {"input_tokens": 0, "output_tokens": 0}
     tool_log = []
 
     for step in range(MAX_TOOL_STEPS):
@@ -334,6 +335,9 @@ def _chat(question, history, langfuse):
                     }
                 },
             )
+
+            usage["input_tokens"] += response.usage.input_tokens
+            usage["output_tokens"] += response.usage.output_tokens
             if request_context:
                 request_context.update(
                     output={
@@ -359,23 +363,44 @@ def _chat(question, history, langfuse):
                     name=block.name,
                     input={"argument_fields": sorted(block.input)},
                 ) as tool_observation:
-                    result = TOOLS_FUNCTIONS[block.name](**block.input)
+                    tool_error = None
+                    try:
+                        tool_function = TOOLS_FUNCTIONS[block.name]
+                        result = tool_function(**block.input)
+                    except Exception as e:
+                        # A bad tool call (unknown tool, missing or wrong arguments) must not
+                        # crash the answer: report it to the model so it can recover.
+                        result = None
+                        tool_error = f"{type(e).__name__}: {e}"
                     if tool_observation:
                         tool_output = {
                             "result_type": type(result).__name__,
                             "result_available": result is not None,
+                            "error": tool_error,
                         }
                         if block.name == "get_fee" and result is not None:
                             tool_output["fee"] = result
                         tool_observation.update(output=tool_output)
-                tool_log.append({"tool": block.name, "input": block.input, "result": result})
-                tool_results.append(
-                    {
-                        "type": "tool_result",
-                        "tool_use_id": block.id,
-                        "content": str(result),
-                    }
+                tool_log.append(
+                    {"tool": block.name, "input": block.input, "result": result, "error": tool_error}
                 )
+                if tool_error:
+                    tool_results.append(
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": block.id,
+                            "content": f"Tool call failed: {tool_error}. Do not retry with the same input.",
+                            "is_error": True,
+                        }
+                    )
+                else:
+                    tool_results.append(
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": block.id,
+                            "content": str(result),
+                        }
+                    )
 
         messages.append({"role": "user", "content": tool_results})
 
@@ -402,6 +427,7 @@ def _chat(question, history, langfuse):
     result["retrieved_context"] = [chunk["text"] for chunk in retrieved_chunks]
     result["retrieved_sources"] = [chunk["source_file"] for chunk in retrieved_chunks]
     result["tool_calls"] = tool_log
+    result["usage"] = usage
     return result
 
 
