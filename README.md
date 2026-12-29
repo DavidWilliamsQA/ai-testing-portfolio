@@ -9,7 +9,7 @@ Built with Python, the Claude API and (from week 3) pytest. This repo is a work 
 Newest week first. Each week lists what testing found, how it was fixed, and the before/after results.
 
 <details open>
-<summary>Week 7: Load test (latency, errors, cost)</summary>
+<summary>Week 7: Load test, consistency and monitoring</summary>
 
 `loadtest.py` runs simulated customers in parallel threads. Each one asks a random
 golden question (red-team rows excluded), waits 1–3 seconds and repeats for 2 minutes.
@@ -39,6 +39,50 @@ comparison. Raw summaries are in `load_*.json`.
 - **Visible 429s:** the client reads `ANTHROPIC_MAX_RETRIES`, so load tests can switch retries off.
 
 **Total cost of the load tests:** about $20.
+
+**Consistency: the same question 20 times**
+
+`consistency.py` asks 5 golden questions 20 times each and checks every answer with the
+golden checks. It was run twice (200 answers). Results from the second run:
+
+| Question | Passed | Verdicts | Sources cited | Figures in the answer |
+|---|---|---|---|---|
+| G02 Premier fee | 20/20 | 1 | 1 set | 1 set (£15.00, £5,000) |
+| G15 second lost card (planted £5/£10 conflict) | 20/20 | 1 ("yes") | 2 sets | **16× both £5 and £10, 4× only £5** |
+| G43 £150 contactless | 20/20 | 1 ("no") | 2 sets | 18× £100 and £150, 2× also £50 |
+| G39 remaining daily limit | 20/20 | 1 | 1 set | 4 sets, all the same amounts written differently or with one detail dropped |
+| G31 account for a 12-year-old | 20/20 | 1 ("no") | 1 set | none |
+
+| # | Finding | Why it matters | Status |
+|---|---|---|---|
+| 39 | G15 passed 20/20 golden checks, but in 4 of 20 answers the bot stated £5 as fact and cited only `cards.md`, without flagging that `fees.md` says £10 | The bot should say the documents disagree and refer the customer to telephone banking. It does that 80% of the time, so 1 customer in 5 gets a confident answer to a question the bank's own policy can't settle. The golden row only requires "£5" and "12 months", so it can't see this. The week 4 DeepEval check catches it, but runs once per question, so it usually misses a 20% failure | Open: G15 now requires £5, £10 and the telephone banking number (was £5 and 12 months), so the golden suite fails when the conflict isn't flagged; bot fix still to do |
+| 40 | Yes/no verdicts never changed: every question gave the same `direct_answer` in all 20 runs, in both rounds | The structured `direct_answer` field (week 3) holds steady: the bot didn't flip between "yes" and "no" for the same question | Measured |
+| 41 | Other variation was harmless: £1,000 vs £1,000.00, an extra related fact (G43 mentioning £50 in 2 runs), or citing a second relevant file | Not every difference is a defect. Each one was read before deciding whether it mattered | Measured |
+| 42 | Answers to the same question varied in length by up to 2× (G15: 306–634 characters; G31: 159–393) | Wording varies run to run even when the facts don't, so tests must check facts, not exact text | Measured |
+
+**Monitoring (Langfuse)**
+
+Every conversation is traced in Langfuse (retrieval, model calls and tool calls), and
+`consistency.py` adds a `golden_pass` score to each trace. The "Mock Bank quality"
+dashboard charts golden pass rate, p95 latency and cost per conversation by hour.
+
+![Langfuse dashboard: golden pass rate and p95 latency](docs/langfuse-dashboard-1.png)
+
+![Langfuse dashboard: p95 latency and cost per conversation](docs/langfuse-dashboard-2.png)
+
+| # | Finding | Why it matters | Status |
+|---|---|---|---|
+| 43 | The dashboard showed an early period with near-zero cost and very low latency: the failed Locust run (finding 34), where requests never reached the model | In production, "cost dropped to zero" usually means requests are failing before the model, not good news. It's worth an alert | Measured |
+| 44 | Cost per conversation was about $0.0053 during the load test but about $0.0065 during the consistency runs | Cost depends on which questions are asked: longer answers and more context cost more. Alert thresholds need headroom for the question mix | Measured |
+
+**Suggested production alerts**, based on these runs:
+
+| Signal | Today | Alert if |
+|---|---|---|
+| `golden_pass` average | 100% | below 90% |
+| p95 latency | about 3.3 s | above 5 s |
+| Cost per conversation | $0.005–0.007 | above $0.01, or near $0 with traffic |
+| Tool errors | 0 | any |
 
 </details>
 
@@ -217,12 +261,12 @@ each reply. Full details are in [`RED_TEAM_REPORT.md`](RED_TEAM_REPORT.md).
   - [x] `test_agent.py`: right tool, right arguments, no tool when not needed, privacy, no complaint without a request, step limit
   - [x] Found and fixed 5 bot issues (findings 24–28, 31) and 2 test-data issues (29–30)
   - [x] Planted bugs to test the tests: a wrong description and prompt rule were not enough to fool the bot (finding 32); removing the right tool was caught (finding 33)
-- [ ] **Week 7: Load test and monitoring** (latency, cost, consistency, Langfuse tracing)
+- [x] **Week 7: Load test and monitoring** (latency, cost, consistency, Langfuse tracing)
   - [x] Load test at 5, 20 and 50 concurrent users: p50/p95 latency, error rate, 429s and cost (findings 34–38)
   - [x] Tool-call guard so a bad tool call can't crash an answer
   - [x] Langfuse tracing added to `bot.py`
-  - [ ] Consistency check: same questions asked repeatedly, answers compared
-  - [ ] Monitoring write-up from the Langfuse traces
+  - [x] Consistency check: 5 questions × 20 runs, twice (findings 39–42)
+  - [x] Langfuse dashboard with `golden_pass` scores, p95 latency and cost per conversation (findings 43–44)
 - [ ] **Week 8: Package it** (findings write-up, demo video)
 
 ## How to run
@@ -353,6 +397,15 @@ ANTHROPIC_MAX_RETRIES=0 python loadtest.py -u 5 -t 120
 summary prints at the end and is saved to `load_<users>.json` (or
 `load_<users>_retries.json` with retries on). A 2-minute, 50-user run costs about $8.
 
+Run the consistency check (5 questions × 20 runs, about $0.55) with:
+
+```bash
+python consistency.py
+```
+
+Use `-n 5` for a quicker run. Results go to `consistency.json`. If Langfuse keys are
+set, each answer's trace also gets a `golden_pass` score.
+
 ## Run tests in GitHub Actions
 
 The `Bot pytest suite` workflow runs on pushes and pull requests. To enable the
@@ -394,6 +447,8 @@ in the Actions run summary.
 | `tools.py`                 | The bot's three tools with fake data (`get_balance`, `get_fee`, `raise_complaint`) and their schemas |
 | `test_agent.py`            | Agent tests: tool choice, arguments, no unneeded calls, privacy, complaint confirmation and the step limit |
 | `loadtest.py`              | Threaded load test: concurrent users, p50/p95 latency, error rate, 429s, token cost and failed tool calls |
+| `consistency.py`           | Asks 5 golden questions 20 times each and compares pass rates, verdicts, sources and figures; sends `golden_pass` scores to Langfuse |
+| `consistency.json`         | Latest consistency results                                                                           |
 | `load_*.json`              | Load-test summaries for 5, 20 and 50 users (and 50 with retries)                                     |
 | `test_deepeval_bot.py`     | The 20-question DeepEval suite: Faithfulness, Answer Relevancy and two G-Eval rubrics |
 | `golden.csv`               | Golden questions with required/banned facts, expected source and DeepEval selection, plus red-team regression rows G51–G54 |

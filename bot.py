@@ -232,6 +232,7 @@ def chat(question, history, session_id=None):
                         "tool_names": [call["tool"] for call in result["tool_calls"]],
                     }
                 )
+            result["trace_id"] = getattr(trace, "trace_id", None) if trace else None
             return result
 
 
