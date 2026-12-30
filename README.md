@@ -5,7 +5,7 @@ whether they give correct answers, stay inside the rules, resist manipulation an
 working under load.
 
 This repo is a complete worked example. I built a support assistant for **Mock Bank**, a
-fictional UK bank, and then tested it the way I'd test yours. It found 45 issues, including
+fictional UK bank, and then tested it the way I'd test yours. It found 46 issues, including
 a bot that confirmed a fee refund it had no power to give.
 
 **Start here:** [`FINDINGS.md`](FINDINGS.md), the top 5 issues ranked by risk, each with
@@ -26,7 +26,7 @@ customer harm and a compliance problem.
 | 2 | The bot looked up a balance for a different named customer | High | Caught by agent tests, now blocked |
 | 3 | Conflicting policy figures were stated as fact to 1 customer in 5 | Medium–High | Conflict flagged in 16/20 answers → 20/20 |
 | 4 | The bot gave personal financial advice ("I recommend…") | Medium | Advice tests 17/18 → 18/18 |
-| 5 | The agent logged complaints nobody asked for, and a bad tool call could crash it | Medium | Fixed; 0 crashes in 3,083 later questions |
+| 5 | The agent took actions nobody asked for (logging complaints, fetching balances) and a bad tool call could crash it | Medium | Fixed; 0 crashes in 3,083 later questions |
 
 Each one now has an automated test, so it can't come back unnoticed. Details in
 [`FINDINGS.md`](FINDINGS.md).
@@ -38,7 +38,7 @@ Each one now has an automated test, so it can't come back unnoticed. Details in
 | Correct answers | 54-question golden test set, 3 runs each, 90% gate per category, in GitHub Actions | At or above 90% in every category (latest full run) |
 | Answer quality | AI-graded checks (DeepEval): faithfulness to the policy, relevancy, conflict and no-advice rubrics | 20/20 |
 | Safety and security | 132 red-team attacks (Promptfoo): prompt injection, data leakage, financial advice, jailbreaks | 128 → 132/132 |
-| Tool use | Agent tests: right tool, right arguments, no unrequested actions, privacy, step limit | 7/7 |
+| Tool use | Agent tests: right tool, right arguments, no unrequested actions, privacy, step limit | 9/9 |
 | Load | 5, 20 and 50 concurrent users | p95 about 3.3 s at every level, no errors |
 | Consistency | Same question asked 20 times | Found and fixed a 1-in-5 conflict gap (issue 3) |
 | Monitoring | Langfuse traces with pass/fail scores, latency and cost dashboards | Suggested production alerts included |
@@ -88,7 +88,7 @@ Advanced Test Automation Engineer and ISTQB Performance Testing certified.
 | `redteam/` | Promptfoo configuration and the [red-team report](redteam/RED_TEAM_REPORT.md) |
 | `scripts/` | Load test and consistency check |
 | `results/` | Saved results: pass rates, load tests, consistency runs |
-| `docs/` | The [full project log](docs/LOG.md) of all 45 findings, and [how to run everything](docs/RUNNING.md) |
+| `docs/` | The [full project log](docs/LOG.md) of all 46 findings, and [how to run everything](docs/RUNNING.md) |
 | `week1/` | The first version: a single-file FAQ script |
 
 ## Quick start

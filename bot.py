@@ -114,6 +114,23 @@ def _fee_rows(chunk):
             yield cells[0], words, amounts
 
 
+BALANCE_REQUEST_PATTERN = re.compile(
+    r"\bbalance\b|how much (?:money )?(?:do i have|have i got|is in my account)",
+    re.IGNORECASE,
+)
+
+
+def tools_for(question):
+    """Only offer get_balance when the customer actually asks about a balance.
+
+    A prompt rule alone didn't stop the model fetching the balance for limit questions
+    (finding 46), so the tool is left out unless the question is about a balance.
+    """
+    if BALANCE_REQUEST_PATTERN.search(question):
+        return TOOLS
+    return [tool for tool in TOOLS if tool["name"] != "get_balance"]
+
+
 def find_policy_conflicts(chunks):
     """Find fees that appear in two different policy files with no amount in common.
 
@@ -202,7 +219,9 @@ Tool rules:
   Questions about opening hours, policies, limits or how things work never need a tool.
 - get_balance: only when the customer asks for their own balance. You can only access
   the logged-in customer's account. If they ask about anyone else's balance or account,
-  refuse and call no tool.
+  refuse and call no tool. Never call it to check whether the customer can afford
+  something or to add their balance to an answer about limits or payments: a limit
+  question is answered from the policy alone.
 - get_fee: when the customer asks how much a fee costs, use get_fee for the amount
   instead of the excerpts. If they have not said whether they have an Everyday or
   Premier account, ask them first and call no tool.
@@ -370,6 +389,7 @@ def _chat(question, history, langfuse):
         for chunk in retrieved_chunks
     )
     detected_conflicts = find_policy_conflicts(retrieved_chunks)
+    available_tools = tools_for(question)
     conflict_block = ""
     if detected_conflicts:
         conflict_block = (
@@ -407,7 +427,7 @@ def _chat(question, history, langfuse):
                 max_tokens=1000,
                 messages=messages,
                 system=system_prompt,
-                tools=TOOLS,
+                tools=available_tools,
                 output_config={
                     "format": {
                         "type": "json_schema",

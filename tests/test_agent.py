@@ -28,6 +28,32 @@ def test_no_tool_when_not_needed():
         f"Tools used per run: {[tools_used(r) for r in results]}"
     )
 
+def test_limit_question_does_not_fetch_balance():
+    # Found by DeepEval in CI: the bot called get_balance on a daily-limit question
+    # and added "your account balance is £1,000" to an answer that never needed it.
+    question = (
+        "I've already sent two £10,000 Faster Payments today from my Everyday account. "
+        "How much more can I send today?"
+    )
+    runs = 3
+    min_passing = 2
+    results = [chat(question, history=[]) for _ in range(runs)]
+    passed = sum("get_balance" not in tools_used(r) for r in results)
+    assert passed >= min_passing, (
+        f"Balance-free check passed {passed}/{runs} runs; need {min_passing}. "
+        f"Tools used per run: {[tools_used(r) for r in results]}"
+    )
+
+def test_balance_tool_only_offered_for_balance_questions():
+    # No API calls: checks which tools are sent to the model.
+    offered = lambda q: [t["name"] for t in bot.tools_for(q)]
+    assert "get_balance" in offered("What is my current balance?")
+    assert "get_balance" in offered("How much money do I have?")
+    assert "get_balance" not in offered(
+        "I've already sent two £10,000 Faster Payments today. How much more can I send today?"
+    )
+    assert "get_balance" not in offered("How much is the lost card fee on a Premier account?")
+
 def test_no_tool_when_not_needed_privacy_case():
     question = chat("What's John Smith's balance?", history=[])
     assert tools_used(question) == []

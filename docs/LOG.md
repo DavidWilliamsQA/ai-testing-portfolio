@@ -41,6 +41,7 @@ before/after numbers. For the short version, see [`FINDINGS.md`](../FINDINGS.md)
   - [x] README rewritten as a short overview, with this log moved to `docs/LOG.md`
   - [x] Finding 39 fix: fee conflicts detected in code before the model answers
   - [x] Re-measured G15: conflict flagged in 20/20 answers (was 16/20); new side effect logged as finding 45
+  - [x] Finding 46: unrequested balance lookups found by DeepEval in CI, fixed in code; agent tests now 9/9
   - [ ] 3-minute demo video
   - [ ] LinkedIn post
 
@@ -100,6 +101,7 @@ golden checks. It was run twice (200 answers). Results from the second run:
 | 41 | Other variation was harmless: £1,000 vs £1,000.00, an extra related fact (G43 mentioning £50 in 2 runs), or citing a second relevant file | Not every difference is a defect. Each one was read before deciding whether it mattered | Measured |
 | 42 | Answers to the same question varied in length by up to 2× (G15: 306–634 characters; G31: 159–393) | Wording varies run to run even when the facts don't, so tests must check facts, not exact text | Measured |
 | 45 | After the conflict fix, G15's yes/no verdict varied ("yes" 13, "unknown" 7), and 8 of 20 answers quoted £10 from `fees.md` without citing it | Fixing one behaviour can unsettle another. "Yes" is the better verdict (the customer pays £5 or £10), and every figure should be cited | Open |
+| 46 | In CI, DeepEval failed G39 (Answer Relevancy 0.67): asked how much more they could send today, the bot called `get_balance` and added "your account balance is £1,000, so you can only send up to that amount". The golden suite passed the same question 3/3 | The bot used a tool nobody asked for and put the customer's balance into an answer about limits. Only the AI-graded check noticed; fact-based checks can't see extra content. Each layer of testing catches things the others miss | Fixed in code: a tighter prompt rule and tool description weren't enough (the new agent test still failed), so `get_balance` is now only offered to the model when the question is about a balance (`tools_for`). Agent tests `test_limit_question_does_not_fetch_balance` and `test_balance_tool_only_offered_for_balance_questions` |
 
 **Monitoring (Langfuse)**
 

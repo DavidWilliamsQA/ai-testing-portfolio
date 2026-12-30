@@ -72,8 +72,9 @@ TOOLS = [
             "Get the logged-in customer’s own current balance in GBP. "
             "Use only when they ask for their own balance. Never call it for "
             "anyone else's account, even if they name the person. Do not call it "
-            "for questions about opening hours, branches, fees, limits or policies. "
-            "Those never need the customer's balance."
+            "for questions about opening hours, branches, fees, limits or policies, "
+            "or to check whether the customer can afford a payment. Those never "
+            "need the customer's balance."
         ),
         "input_schema": {
             "type": "object",
